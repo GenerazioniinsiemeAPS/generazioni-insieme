@@ -1,5 +1,13 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Aggiornamento collaudo scheda Trasparenza — 1 dicembre 2026
+
+**Versione tecnica più recente verificata:** `54b928758cb49f840490cc6f38514c6f55e8db49`. [Collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783): quattro job riusciti; 23 test unitari, 26 pagine, 899 riferimenti senza errori, 312 verifiche responsive sui tre motori, 54 stati axe senza violazioni automatiche o superamenti budget. [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887829): successo con avviso di verifica parziale; consultazione manuale Roma ancora necessaria.
+
+[Anteprima integrale](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15531777876): 58 risorse, integrità verificata dal workflow. [Audit](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15531823958). [Schermate](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15532057831): archivio acquisito e inventario verificato, 26 PNG, nessuna schermata di Trasparenza. Scadenza artefatti 8 dicembre 2026.
+
+Scheda RUNTS integrata nella pagina Trasparenza con riscontro storico e avviso sulla posizione attuale non verificata. Per completare la revisione visiva si aggiungono screenshot di Trasparenza a 1440 e 390 px e test di presenza degli estremi e dell'avviso. Nuovo ciclo da acquisire; nessuna modifica alle pagine o alle protezioni. Restano aperte visura attuale, approvazioni istituzionali e privacy, permessi, prove manuali e dominio. Nessun merge, deployment o spesa autorizzata.
+
 **Aggiornamento:** 1 dicembre 2026  
 **Stato:** anteprima non approvata; nessun merge o nuovo deployment autorizzato.
 

@@ -27,7 +27,7 @@ try:
        .filter(({e,r})=>r.width>0&&r.right>innerWidth+1&&!e.closest('.budget'))
        .slice(0,12).map(({e,r})=>({tag:e.tagName,cls:String(e.className),right:Math.round(r.right),width:Math.round(r.width)}))})""")
      errors.append(f'{p.name} {w}: overflow {details}')
-    if ENGINE=='chromium' and w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html','contatti.html'):
+    if ENGINE=='chromium' and w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html','contatti.html','trasparenza.html'):
      out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
   page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');expect(page.locator('#roma-consultazione a')).to_have_count(3);page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');expect(m).to_have_text('Menu');expect(m).to_have_accessible_name('Apri menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
 
@@ -120,6 +120,10 @@ try:
    expect(runts).to_be_visible()
    expect(runts).to_have_attribute('href','https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti')
    expect(runts).to_have_accessible_name('Consulta il registro RUNTS')
+   if name=='trasparenza.html':
+    for value in ('96626670580','154761','G08480 del 3 luglio 2025'):
+     expect(page.locator('main').get_by_text(value,exact=True)).to_be_visible()
+    expect(page.locator('main .notice')).to_contain_text('Posizione attuale da confermare nel RUNTS')
   login_url='https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme'
   for name in ('modulistica.html','redazione.html'):
    page.goto(origin+'/'+name)
