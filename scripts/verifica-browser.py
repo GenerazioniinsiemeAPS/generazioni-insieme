@@ -121,11 +121,11 @@ try:
    expect(runts).to_have_attribute('href','https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti')
    expect(runts).to_have_accessible_name('Consulta il registro RUNTS')
    if name=='trasparenza.html':
-    for value in ('96626670580','154761','G08480 del 3 luglio 2025'):
+    for value in ('96626670580','154761','G08480 del 3 luglio 2025','7 luglio 2025'):
      expect(page.locator('main').get_by_text(value,exact=True)).to_be_visible()
-    expect(page.locator('main .notice')).to_contain_text('Posizione attuale da confermare nel RUNTS')
+    expect(page.locator('main .notice')).to_contain_text('Iscrizione riscontrata nella scheda ufficiale RUNTS')
     expect(page.locator('.transparency-grid > .card')).to_have_count(4)
-    expect(page.locator('.runts-details dt')).to_have_count(5)
+    expect(page.locator('.runts-details dt')).to_have_count(6)
     for width in (320,390,768,1440):
      page.set_viewport_size({'width':width,'height':900})
      assert page.evaluate("""() => {

@@ -1,6 +1,12 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
-## Riferimento tecnico consolidato — 1 dicembre 2026
+## Riscontro della scheda individuale RUNTS — 1 dicembre 2026
+
+Evidenza: schermata del portale ministeriale trasmessa dall'utente nella sessione di progetto, con data 1 dicembre 2026 visibile sul dispositivo. Denominazione: GENERAZIONI INSIEME UNITI TRA PASSATO E FUTURO ASSOCIAZIONE DI PROMOZIONE SOCIALE; codice fiscale 96626670580; repertorio 154761; iscrizione e iscrizione nella sezione in data **7 luglio 2025**; atto costitutivo 8 maggio 2025. La determinazione regionale G08480 del **3 luglio 2025** è distinta dalla data effettiva di iscrizione. Il precedente limite relativo alla mancata acquisizione della scheda individuale è superato per i campi visibili nella schermata. Non si tratta di una visura integrale scaricata o di una verifica diretta in tempo reale via API. Recapiti, sede e direttivo non sono visibili nella porzione trasmessa e restano da confermare. Nessuna approvazione privacy, dei permessi o del rilascio presunta. La schermata originale non viene pubblicata nel repository; si registrano soltanto i dati istituzionali pertinenti.
+
+La pagina Trasparenza e i test browser sono aggiornati per distinguere le date e riportare la verifica datata, mantenendo la fonte ufficiale e il blocco del rilascio. Nuovo collaudo necessario.
+
+## Riferimento tecnico precedente — 1 dicembre 2026
 
 **Versione tecnica di riferimento:** `3a2da3a341c3be9b051abfdf27358a368096c15d`. Anteprima non approvata; merge e deployment non autorizzati.
 
@@ -53,7 +59,7 @@ L'identità grafica Generazioni Insieme APS rimane invariata. Integrazione esclu
 
 | Area | Evidenza richiesta | Stato |
 | --- | --- | --- |
-| Identità e RUNTS | Determinazione regionale G08480 del 3 luglio 2025; visura attuale ancora necessaria | Iscrizione storica documentata; permanenza da verificare |
+| Identità e RUNTS | Scheda ministeriale trasmessa il 1 dicembre 2026; determinazione G08480 del 3 luglio 2025, iscrizione 7 luglio 2025 | Riscontro acquisito per i campi visibili; dati ulteriori da confermare |
 | Sede e recapiti | Conferma autorizzata di indirizzo, email, PEC, telefono | Aperto |
 | Direttivo | Delibera o conferma aggiornata delle cariche | Aperto |
 | Contenuti e sedi | Diritti, liberatorie, statuto/PDF, coordinate e sedi confermate | Aperto |
