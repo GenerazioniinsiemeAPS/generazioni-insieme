@@ -39,3 +39,6 @@ Dalla pagina dell'ultimo workflow riuscito scaricare l'artefatto `anteprima-inte
 
 ## Ultimo intervento
 Allineate le istruzioni pubbliche al file HTML autonomo con logo incorporato, aggiunto accesso al modulo privato per le nuove sedi e relativo controllo browser. Nuovo collaudo da acquisire. Lo storico dettagliato è conservato in COLLAUDO-FINALE.md e nella cronologia Git.
+
+## Rassegna esterna
+Aggiunta la selezione Terzo Settore in primo piano: notizie esterne datate, sintesi originali e collegamenti alle fonti. Carosello locale controllabile, nessun nuovo tracciamento. Prima selezione 1 dicembre 2026, manutenzione redazionale necessaria; non è un feed in tempo reale. Procedura in GUIDA-RASSEGNA-TERZO-SETTORE.md. Nuovi test da acquisire. Il collaudo n. 21 precedente è riuscito.

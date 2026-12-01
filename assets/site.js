@@ -34,3 +34,35 @@ document.querySelectorAll('.nav-group').forEach(group=>{group.addEventListener('
  nav.querySelectorAll('.nav-current,.nav-current-group').forEach(a=>a.classList.remove('nav-current','nav-current-group'));
  if(active){active.classList.add('nav-current');active.setAttribute('aria-current','page');active.closest('.nav-group')?.classList.add('nav-current-group');}
 })();
+
+/* Carosello locale: nessuna rete, nessun tracciamento, rotazione controllabile. */
+(function(){
+ const frame=document.getElementById('news-frame'),track=document.getElementById('news-track');
+ if(!frame||!track)return;
+ const cards=[...track.querySelectorAll('.news-card')],prev=document.getElementById('news-prev'),next=document.getElementById('news-next'),toggle=document.getElementById('news-toggle'),toolbar=document.getElementById('news-toolbar'),position=document.getElementById('news-position');
+ if(cards.length<2)return;
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=motion.matches,hover=false,focus=false,interacting=false,index=0,timer=null;
+ const interval=8000;
+ const update=()=>{toggle.textContent=paused?'Riprendi scorrimento':'Pausa scorrimento';position.textContent=(index+1)+' di '+cards.length;};
+ function stop(){if(timer!==null){clearTimeout(timer);timer=null;}}
+ function schedule(){stop();if(paused||hover||focus||interacting||document.hidden)return;timer=setTimeout(()=>{timer=null;go(index+1);schedule();},interval);}
+ function sync(){let nearest=0,best=Infinity;const left=track.getBoundingClientRect().left;cards.forEach((card,i)=>{const distance=Math.abs(card.getBoundingClientRect().left-left);if(distance<best){best=distance;nearest=i;}});index=nearest;update();}
+ function go(i){index=(i+cards.length)%cards.length;track.scrollTo({left:cards[index].offsetLeft,behavior:'instant'});update();}
+ function manual(direction){paused=true;go(index+direction);schedule();}
+ frame.classList.add('news-ready');[prev,next,toolbar].forEach(e=>e.hidden=false);update();
+ prev.addEventListener('click',()=>manual(-1));next.addEventListener('click',()=>manual(1));
+ toggle.addEventListener('click',()=>{paused=!paused;update();schedule();});
+ frame.addEventListener('mouseenter',()=>{hover=true;stop();});frame.addEventListener('mouseleave',()=>{hover=false;schedule();});
+ frame.addEventListener('focusin',()=>{focus=true;stop();});
+ frame.addEventListener('focusout',e=>{if(!frame.contains(e.relatedTarget)){focus=false;schedule();}});
+ track.addEventListener('pointerdown',()=>{interacting=true;paused=true;update();stop();});
+ window.addEventListener('pointerup',()=>{if(interacting){interacting=false;schedule();}});
+ window.addEventListener('pointercancel',()=>{if(interacting){interacting=false;schedule();}});
+ track.addEventListener('keydown',e=>{if(e.target===track&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();manual(e.key==='ArrowRight'?1:-1);}});
+ track.addEventListener('scroll',sync,{passive:true});
+ window.addEventListener('resize',()=>{go(index);schedule();});
+ document.addEventListener('visibilitychange',schedule);
+ motion.addEventListener('change',()=>{if(motion.matches)paused=true;update();schedule();});
+ schedule();
+})();
