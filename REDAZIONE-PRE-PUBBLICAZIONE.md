@@ -9,3 +9,19 @@ La pagina redazione.html è un preparatore locale, non un CMS autenticato. Non c
 - Solo contenuti approvati sono esportati nell'archivio pubblico con PR in bozza. Per le fotografie la scheda pubblica deve dichiarare autorizzazione alla pubblicazione e includere didascalia/alt; non caricare la liberatoria o altri dati personali nel repository pubblico.
 - Prima del trasferimento verificare licenze, liberatorie, metadati EXIF, dimensioni e tipo effettivo del file; per i documenti controllare informazioni riservate, allegati e metadati. Non pubblicare file attivi non verificati.
 - La redazione locale non è un'area autenticata. L'infrastruttura privata e i permessi di accesso non sono stati attivati. Nessun servizio a pagamento autorizzato.
+
+## Redazione autenticata — configurazione da completare
+
+L'organizzazione deve disporre di un repository GitHub **privato** distinto, proposto: GenerazioniinsiemeAPS/redazione-generazioni-insieme. Il connettore attuale non dispone dell'azione di creazione repository. Non usare il repository pubblico per le bozze. Verificare che l'organizzazione possa usare il repository privato senza costi aggiuntivi e applicare permessi individuali, autenticazione a due fattori e accessi minimi. Non inserire password, token o liberatorie in un repository pubblico. Il responsabile gestisce gli accessi e la revisione dei materiali. Il trasferimento dei file approvati resta manuale e soggetto a revisione; non esiste ancora un CMS autenticato integrato.
+
+### Passaggio controllato al portale
+
+1. Esportare dal preparatore locale una scheda JSON e conservarla nell'area privata; revisionare il contenuto e ottenere l'autorizzazione alla pubblicazione.
+2. Preparare separatamente il file pubblico: rimuovere EXIF e altri metadati non necessari, verificare licenze e dati personali, controllare il file con strumenti antimalware. Per i PDF verificare anche contenuti attivi e allegati. I controlli del codice su firma ed estensione non equivalgono a una scansione di sicurezza.
+3. Collocare esclusivamente il file già approvato nella copia di lavoro del ramo di collaudo: assets/archivio/ per fotografie, documenti/archivio/ per PDF o TXT, notizie/ per TXT UTF-8. Mai inserire gli originali privati.
+4. Eseguire scripts/importa-scheda-approvata.py con --scheda, --id, --percorso e --approvato-per-pubblicazione. Senza --applica mostra soltanto la futura scheda. Usare --applica dopo il controllo, eseguire scripts/verifica-catalogo.py, quindi proporre la modifica tramite PR in bozza. Nessun merge automatico.
+5. Il comando esclude il nome originale del file dalla scheda pubblica, ma non anonimizza il testo della scheda. Il redattore deve verificare manualmente tutto il testo.
+
+## Bandi Roma Capitale — modalità complementare
+
+Il portale istituzionale resta collegato. In assenza di accesso automatizzato autorizzato, il redattore può consultare direttamente l'avviso e registrarne titolo e URL con scripts/gestisci-bandi-manuali.py --fonte roma --titolo ... --url ... --conferma-consultazione, quindi eseguire scripts/genera-pagine.py. L'archivio manuale è indipendente dai risultati automatici e non viene sovrascritto dal monitoraggio. Le voci sono sempre «da verificare». La presenza di una voce non attesta apertura o ammissibilità. Il collaudo live resta obbligatorio e non viene disattivato.
