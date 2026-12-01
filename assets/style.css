@@ -145,3 +145,6 @@ main > .aprilia-intro { padding-top: 18px; padding-bottom: 28px; }
 .notice{overflow-wrap:anywhere}
 main .editorial-content{overflow-wrap:anywhere}
 @media(max-width:600px){section{padding-block:42px}.card{padding:20px}.buttons a{max-width:100%;white-space:normal}.accessibility-controls{flex-wrap:wrap}}
+
+/* Risorse e ricerca: ampliamento Premium Elite */
+.utility-search{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #647269;border-radius:8px;font-weight:bold;background:#fff;color:#203d2d}.resource-heading{margin-top:48px}.opportunity-grid>*{min-width:0;overflow-wrap:anywhere}.opportunity-grid img{display:block;width:100%;max-height:300px;object-fit:contain;margin-bottom:16px}.field input[type=file]{max-width:100%}.nav-submenu{max-width:min(330px,90vw)}@media(min-width:1101px){.nav-group:nth-last-child(2)>.nav-submenu{left:auto;right:0}}

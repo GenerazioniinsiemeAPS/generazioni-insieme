@@ -1,0 +1,30 @@
+[
+  {
+    "id": "statuto-2025",
+    "tipo": "documenti",
+    "titolo": "Statuto Generazioni Insieme APS 2025",
+    "descrizione": "Documento già presente nella sezione Trasparenza.",
+    "categoria": "Statuto",
+    "anno": 2025,
+    "territorio": "Italia",
+    "percorso": "documenti/statuto-generazioni-insieme-aps-2025.pdf"
+  },
+  {
+    "id": "intervista",
+    "tipo": "notizie",
+    "titolo": "Notizie e intervista",
+    "descrizione": "Contenuti già presenti nel sito associativo.",
+    "categoria": "Interviste",
+    "territorio": "",
+    "percorso": "intervista.html"
+  },
+  {
+    "id": "libri",
+    "tipo": "documenti",
+    "titolo": "Le pubblicazioni dell'associazione",
+    "descrizione": "Presentazione dei libri già presenti nel portale.",
+    "categoria": "Pubblicazioni",
+    "territorio": "",
+    "percorso": "libri.html"
+  }
+]
