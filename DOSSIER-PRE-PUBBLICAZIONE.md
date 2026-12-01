@@ -1,17 +1,19 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
-**Data di aggiornamento:** 1 dicembre 2026  
-**Stato:** anteprima non approvata. Il mandato tecnico non autorizza il rilascio.
+**Aggiornamento:** 1 dicembre 2026  
+**Stato:** anteprima non approvata; nessun merge o nuovo deployment autorizzato.
 
-## Evidenze consolidate
-- Commit collaudato: 9f39279f156c1998ebc4ae94dac7bf4e28ed1409.
-- [Qualità n. 16](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46640304483): 4 job riusciti; 15 test unitari, 26 pagine e 955 riferimenti, 312 verifiche responsive sui tre motori, 64 stati axe-core, 31 pagine sottoposte ai controlli statici di sicurezza con 8 fixture. Zero errori automatici e superamenti del budget.
-- Applicazione redazionale locale: 17 gruppi di controllo Chromium offline riusciti, rapporto nel repository privato. Accessi individuali, apertura file:// e uso reale da verificare.
-- [Fonti n. 9](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46640304556): Lazio 10 e Aprilia 2 segnalazioni potenziali; Roma non verificabile per redirect di robots.txt verso SSO. Consultazione manuale disponibile. Non dichiarare i bandi aperti senza controllo.
-- Mappa internazionale dedicata soltanto a Generazioni Insieme APS; Roma indicata nei dati, recapiti da validare.
+## Ultime evidenze verificate
+- [Qualità n. 20](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46652490222), commit a172ec3dd1305436930f936c2b1a844e03b5d68b: quattro job riusciti; 15 test unitari, 26 pagine, 954 riferimenti, 312 verifiche responsive Chromium/Firefox/WebKit, 54 stati axe-core senza violazioni automatiche o superamenti del budget, 26 pagine e 8 fixture di sicurezza senza errori.
+- Tre schede nel catalogo pubblico e 24 pagine nell'indice. Nessun modello operativo nel nuovo pacchetto pubblico.
+- [Anteprima integrale n. 20](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46652490222/artifacts/15490980671): 58 risorse, integrità verificata dal workflow. Artefatto con scadenza 8 dicembre 2026. Non è il sito in produzione.
+- Mappa: test automatici passati per indicatore rosso della sede aperta fittizia, indicatore grigio, filtro e selezione delle schede. Nessuna sede fittizia conservata nei dati reali. Roma resta da validare.
+- [Fonti n. 13](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46652489018): esito negativo per redirect robots.txt verso sso.comune.roma.it. Consultazione manuale disponibile; non aggirare le restrizioni né dichiarare automaticamente un bando aperto.
+- Le evidenze citate riguardano il commit indicato, non sostituiscono il nuovo ciclo di collaudo dopo le modifiche successive.
 
-## Intervento successivo
-Analizzato l'artefatto audit del collaudo n. 16: 7 stati con verifiche manuali (Contatti, Home, Mappa). Corretto il colore del pulsante Contatti e reso decorativo il simbolo del marcatore; nuovo audit richiesto. Contrasto del testo sulla fotografia della Home e altri aspetti manuali restano da verificare. Pacchetto di anteprima generato dal workflow senza pubblicazione: contiene risorse statiche, dati pubblici e istruzioni di avvio HTTP su loopback, non la redazione privata, workflow o cronologia Git. La generazione e l'integrità sono da confermare nel nuovo ciclo.
+## Redazione e modulistica
+La redazione è un repository GitHub privato con accesso individuale autorizzato; non è un CMS web indipendente. L'app locale è un singolo HTML, senza invii automatici né cifratura delle copie locali. Cinque RTF con logo incorporato, commit privato dcdead2; i precedenti rapporti di prova non certificano la nuova applicazione. Da verificare apertura locale, esportazione e stampa sui dispositivi effettivi. Nuovo modulo privato per richiesta di sedi e scheda di validazione, commit d27c0d5; non è stata inviata alcuna richiesta reale e la resa del modulo nell'interfaccia autenticata resta da verificare.
+I cinque HTML e cinque RTF operativi sono stati rimossi dalla versione pubblica; lo statuto resta in Trasparenza. Le copie precedenti e la cronologia pubblica non sono revocate. Non considerarli segreti.
 
 ## Verifiche e decisioni da parte dei responsabili autorizzati
 
@@ -20,19 +22,20 @@ Analizzato l'artefatto audit del collaudo n. 16: 7 stati con verifiche manuali (
 | Identità associativa | Denominazione, codice fiscale, iscrizione RUNTS e titolo APS |
 | Recapiti | Sede, telefono, email e PEC effettivamente autorizzati |
 | Organizzazione | Cariche e nominativi del direttivo, sedi italiane e internazionali |
+| Mappa | Validare Roma, coordinate indicative, autorizzazioni e provenienza della base cartografica; nessuna sede non confermata in rosso |
 | Contenuti | Diritti su foto, logo, copertine; segnaposto; intervista e attribuzione; statuto e relativi dati/metadati |
-| Privacy | Titolare, fornitori, ruoli, trasferimenti, retention, accessi, cookie e servizi effettivi |
+| Privacy | Titolare, fornitori, ruoli, trasferimenti, retention, accessi, cookie e servizi effettivi; approvazione dell'informativa aggiornata |
 | Redazione | Account individuali, prova degli accessi e revoche, procedure di consegna; niente materiali reali prima della validazione |
-| Accessibilità | Test manuale tastiera, screen reader, zoom 200%, contrasto, dispositivi reali, PDF |
+| Accessibilità | Test manuale tastiera, screen reader, zoom 200%, contrasto (inclusa fotografia Home), dispositivi reali, PDF |
 | Bandi | Decisione sulla limitazione della fonte Roma, verifica delle scadenze e ammissibilità |
 | Dominio | Dominio canonico ufficiale, DNS/HTTPS, SEO e verifiche su hosting reale |
 | Rilascio | Esplicita autorizzazione distinta per merge e deployment; verifica successiva del dominio reale |
 
-Non inserire dati personali superflui, documenti riservati o credenziali nel repository pubblico. Il noindex non è una barriera di accesso. Non attivare variabili di pubblicazione o PR automatiche senza verifica e autorizzazione. La redazione locale non è un CMS online multiutente. Nessun servizio a pagamento attivato. Non è una certificazione GDPR, WCAG o di sicurezza.
+Non inserire dati personali superflui, documenti riservati o credenziali nel repository pubblico. Il noindex non è una barriera di accesso. Non attivare variabili di pubblicazione o PR automatiche senza verifica e autorizzazione. Nessun servizio a pagamento attivato. I test non costituiscono certificazione GDPR, WCAG, sicurezza o Core Web Vitals reali.
 
 ## Consultazione dell'anteprima
-Dalla pagina del nuovo workflow scaricare l'artefatto `anteprima-integrale-non-pubblicata`, estrarre anche lo ZIP interno, leggere LEGGIMI.txt. Il server HTTP locale richiede Python 3 già disponibile. L'anteprima non modifica il sito in produzione. Per revisione grafica sono disponibili le immagini desktop e mobile del workflow. Non distribuire il pacchetto come versione approvata.
 
-## Aggiornamento modulistica
+Dalla pagina dell'ultimo workflow riuscito scaricare l'artefatto `anteprima-integrale-non-pubblicata`, estrarre anche lo ZIP interno, leggere LEGGIMI.txt. Il server HTTP locale richiede Python 3 già disponibile. Il portale non modifica il sito in produzione. Per revisione grafica sono disponibili le immagini desktop e mobile del workflow. Non distribuire il pacchetto come versione approvata.
 
-La modulistica operativa è riservata, con cinque modelli nell'applicazione privata e logo circolare originale. Rimozione dei cinque HTML e cinque RTF dalla versione pubblica; lo statuto resta in Trasparenza. Il nuovo pacchetto pubblico non contiene i modelli. La cronologia del repository pubblico e le anteprime precedenti restano accessibili: non considerare segreti i modelli già distribuiti. La validazione funzionale privata e il nuovo ciclo pubblico devono essere acquisiti. Nessun merge autorizzato.
+## Ultimo intervento
+Allineate le istruzioni pubbliche al file HTML autonomo con logo incorporato, aggiunto accesso al modulo privato per le nuove sedi e relativo controllo browser. Nuovo collaudo da acquisire. Lo storico dettagliato è conservato in COLLAUDO-FINALE.md e nella cronologia Git.
