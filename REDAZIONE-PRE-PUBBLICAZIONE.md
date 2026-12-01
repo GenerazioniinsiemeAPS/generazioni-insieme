@@ -29,3 +29,7 @@ Il portale istituzionale resta collegato. In assenza di accesso automatizzato au
 ## Configurazione effettiva del 1 dicembre 2026
 
 Il repository privato `GenerazioniinsiemeAPS/redazione-generazioni-insieme` è stato creato e il collegamento ChatGPT–GitHub in lettura e scrittura è verificato. GitHub Issues è abilitato, Pages è disattivato e i fork sono disabilitati. Sono disponibili cartelle editoriali, cinque format, moduli di richiesta e istruzioni. Il portale di collaudo collega la redazione con normali link, senza incorporare risorse esterne e senza richiedere credenziali sul sito. La separazione non equivale a verifica dei permessi individuali o a conformità GDPR. Non è ancora un CMS indipendente; il trasferimento dei materiali approvati resta manuale.
+
+## Applicazione redazionale locale
+
+Disponibile nel repository privato: https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/blob/main/strumenti/redazione-locale.html. La versione del blob 84f49c99ac4d75181ca4ce8bd40ede10218d1466 è stata collaudata con 17 gruppi di controllo in Chromium offline, caricando il sorgente identico nella pagina isolata (file:// bloccato dall'ambiente). Il rapporto è conservato in strumenti/COLLAUDO.md del repository privato. Il file va scaricato e aperto sul dispositivo; non salva automaticamente, non cifra e non trasferisce dati. Validare l'apertura reale, gli accessi, le procedure privacy e l'uso da parte dei redattori prima di trattare materiali reali. Il portale contiene solo un link al file protetto da GitHub. Nessun CMS condiviso online è attivo.

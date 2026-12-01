@@ -70,6 +70,7 @@ try:
   page.goto(origin+'/redazione.html');expect(page.locator('#red-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme')
   expect(page.get_by_role('link',name='Apri una scheda redazionale')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new/choose')
   expect(page.get_by_role('link',name='Apri carica fotografie')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/upload/main/archivio/foto')
+  expect(page.locator('#red-app')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/blob/main/strumenti/redazione-locale.html')
   assert page.locator('input[type="password"]').count()==0
   page.locator('#red-titolo').fill('Prova locale')
   page.locator('#red-esporta').click();expect(page.locator('#red-stato')).to_contain_text('conferma le autorizzazioni')
