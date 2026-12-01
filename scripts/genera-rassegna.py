@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Genera soltanto l'HTML locale da una selezione editoriale revisionata."""
-import argparse, datetime, html, json, re
+import argparse, datetime, json
 from pathlib import Path
 from urllib.parse import urlsplit
+from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[1]
 FONTI={"Forum Terzo Settore":{"www.forumterzosettore.it"},"Cantiere Terzo Settore":{"www.cantiereterzosettore.it"},"CSVnet":{"csvnet.it","www.csvnet.it"}}
 MESI="gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
@@ -14,7 +15,18 @@ def render(page,data):
  if selected>datetime.date.today():raise ValueError("Selezione futura")
  rows=data["notizie"]
  if not 3<=len(rows)<=8:raise ValueError("Da 3 a 8 schede")
- seen=set();cards=[]
+ soup=BeautifulSoup(page,"html.parser")
+ def one(selector):
+  matches=soup.select(selector)
+  if len(matches)!=1:raise ValueError("Elemento non univoco: "+selector)
+  return matches[0]
+ track=one("#news-track");counter=one("#news-position")
+ date=one("#rassegna-terzo-settore > .wrap > p > time")
+ track.clear();seen=set()
+ def tag(name,text=None,**attrs):
+  t=soup.new_tag(name,attrs=attrs)
+  if text is not None:t.string=text
+  return t
  for n in sorted(rows,key=lambda x:x["data"],reverse=True):
   if n.get("approvata") is not True:raise ValueError("Scheda non revisionata")
   d=datetime.date.fromisoformat(n["data"])
@@ -24,16 +36,12 @@ def render(page,data):
   seen.add(n["url"])
   for k,lim in (("categoria",80),("fonte",80),("titolo",150),("sintesi",400)):
    if not isinstance(n[k],str) or not n[k].strip() or len(n[k])>lim:raise ValueError("Campo non valido: "+k)
-  e=lambda k:html.escape(n[k],quote=True)
-  cards.append(f'<article class="news-card"><a class="news-story" href="{e("url")}" target="_blank" rel="noopener noreferrer"><p class="eyebrow">{e("categoria")}</p><p class="news-meta">{e("fonte")} · <time datetime="{e("data")}">{label(n["data"])}</time></p><h3>{e("titolo")}</h3><p>{e("sintesi")}</p><span class="news-read">Leggi la notizia originale (nuova scheda)</span></a></article>')
- # Le apostrofi tipografiche restano inalterate; escape HTML per i dati.
- page,n=re.subn(r'(<div class="news-track" id="news-track"[^>]*>).*?(</div><button class="news-arrow news-next")',lambda m:m[1]+"".join(cards)+m[2],page,flags=re.S)
- if n!=1:raise ValueError("Contenitore rassegna non univoco")
- page,n=re.subn(r'(Selezione del )<time datetime="[^"]+">.*?</time>',lambda m:m[1]+f'<time datetime="{data["selezione"]}">{label(data["selezione"])}</time>',page)
- if n!=1:raise ValueError("Data selezione mancante")
- page,n=re.subn(r'<span id="news-position">1 di \d+</span>',f'<span id="news-position">1 di {len(rows)}</span>',page)
- if n!=1:raise ValueError("Contatore mancante")
- return page
+  card=tag("article",**{"class":"news-card"});link=tag("a",**{"class":"news-story","href":n["url"],"target":"_blank","rel":"noopener noreferrer"})
+  link.append(tag("p",n["categoria"],**{"class":"eyebrow"}))
+  meta=tag("p",**{"class":"news-meta"});meta.append(n["fonte"]+" · ");meta.append(tag("time",label(n["data"]),datetime=n["data"]));link.append(meta)
+  link.append(tag("h3",n["titolo"]));link.append(tag("p",n["sintesi"]));link.append(tag("span","Leggi la notizia originale (nuova scheda)",**{"class":"news-read"}));card.append(link);track.append(card)
+ date["datetime"]=data["selezione"];date.string=label(data["selezione"]);counter.string=f"1 di {len(rows)}"
+ return str(soup)
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--verifica",action="store_true");a=p.parse_args()
  f=ROOT/"index.html";original=f.read_text(encoding="utf-8")

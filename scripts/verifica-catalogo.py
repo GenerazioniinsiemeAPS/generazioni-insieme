@@ -24,7 +24,7 @@ for x in read('catalogo-pubblico.json'):
 paths=read('indice-pagine.json')
 assert len(paths)==len(set(paths))
 for p in paths:assert valid_path(p) and p.endswith('.html'),p
-assert 'redazione.html' not in paths
+assert 'redazione.html' not in paths and 'modulistica.html' not in paths
 # La modulistica operativa non deve essere distribuita nel repository pubblico.
 assert not (R/'format').exists(), 'Cartella format non ammessa nel sito pubblico'
 assert not any(p.suffix.lower() in ('.rtf','.docx','.odt') for p in R.rglob('*') if p.is_file() and '.git' not in p.parts), 'Modelli operativi presenti'

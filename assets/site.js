@@ -29,40 +29,41 @@ document.querySelectorAll('.nav-group').forEach(group=>{group.addEventListener('
  const nav=document.querySelector('.navlinks');if(!nav)return;
  const page=location.pathname.split('/').pop()||'index.html';
  const candidates=[...nav.querySelectorAll('a[href]')];
- const active=candidates.find(a=>{const u=new URL(a.getAttribute('href'),location.href);return (u.pathname.split('/').pop()||'index.html')===page && (!u.hash||u.hash===location.hash);});
+ const active=candidates.find(a=>{const u=new URL(a.getAttribute('href'),document.baseURI);return (u.pathname.split('/').pop()||'index.html')===page && (!u.hash||u.hash===location.hash);});
  nav.querySelectorAll('[aria-current]').forEach(a=>a.removeAttribute('aria-current'));
  nav.querySelectorAll('.nav-current,.nav-current-group').forEach(a=>a.classList.remove('nav-current','nav-current-group'));
  if(active){active.classList.add('nav-current');active.setAttribute('aria-current','page');active.closest('.nav-group')?.classList.add('nav-current-group');}
 })();
 
-/* Carosello locale: nessuna rete, nessun tracciamento, rotazione controllabile. */
+/* Rassegna: avanzamento locale, anche file://. Il timer non dipende dal focus dei comandi. */
 (function(){
  const frame=document.getElementById('news-frame'),track=document.getElementById('news-track');
  if(!frame||!track)return;
- const cards=[...track.querySelectorAll('.news-card')],prev=document.getElementById('news-prev'),next=document.getElementById('news-next'),toggle=document.getElementById('news-toggle'),toolbar=document.getElementById('news-toolbar'),position=document.getElementById('news-position');
+ const cards=[...track.querySelectorAll('.news-card')],prev=document.getElementById('news-prev'),next=document.getElementById('news-next'),toggle=document.getElementById('news-toggle'),toolbar=document.getElementById('news-toolbar'),position=document.getElementById('news-position'),state=document.getElementById('news-state');
  if(cards.length<2)return;
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
- let paused=motion.matches,hover=false,focus=false,interacting=false,index=0,timer=null;
+ let paused=motion.matches,hover=false,focus=false,interacting=false,index=0,timer=null,overrideReading=false;
  const interval=8000;
- const update=()=>{toggle.textContent=paused?'Riprendi scorrimento':'Pausa scorrimento';position.textContent=(index+1)+' di '+cards.length;};
+ function blocked(){return paused||(!overrideReading&&(hover||focus))||interacting||document.hidden;}
+ function update(){toggle.textContent=paused?'Riprendi scorrimento':'Pausa scorrimento';position.textContent=(index+1)+' di '+cards.length;if(state)state.textContent=paused?'In pausa':blocked()?'Sospeso durante la lettura':'Scorrimento attivo';}
  function stop(){if(timer!==null){clearTimeout(timer);timer=null;}}
- function schedule(){stop();if(paused||hover||focus||interacting||document.hidden)return;timer=setTimeout(()=>{timer=null;go(index+1);schedule();},interval);}
- function sync(){let nearest=0,best=Infinity;const left=track.getBoundingClientRect().left;cards.forEach((card,i)=>{const distance=Math.abs(card.getBoundingClientRect().left-left);if(distance<best){best=distance;nearest=i;}});index=nearest;update();}
- function go(i){index=(i+cards.length)%cards.length;track.scrollTo({left:cards[index].offsetLeft,behavior:'instant'});update();}
- function manual(direction){paused=true;go(index+direction);schedule();}
- frame.classList.add('news-ready');[prev,next,toolbar].forEach(e=>e.hidden=false);update();
+ function schedule(){stop();update();if(blocked())return;timer=setTimeout(()=>{timer=null;go(index+1);schedule();},interval);}
+ function offset(card){return card.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientLeft+track.scrollLeft;}
+ function sync(){let nearest=0,best=Infinity;cards.forEach((card,i)=>{const distance=Math.abs(offset(card)-track.scrollLeft);if(distance<best){best=distance;nearest=i;}});index=nearest;update();}
+ function go(i){index=(i+cards.length)%cards.length;track.scrollLeft=offset(cards[index]);update();}
+ function manual(direction){go(index+direction);schedule();}
+ frame.classList.add('news-ready');[prev,next,toolbar].forEach(e=>e.hidden=false);
  prev.addEventListener('click',()=>manual(-1));next.addEventListener('click',()=>manual(1));
- toggle.addEventListener('click',()=>{paused=!paused;update();schedule();});
- frame.addEventListener('mouseenter',()=>{hover=true;stop();});frame.addEventListener('mouseleave',()=>{hover=false;schedule();});
- frame.addEventListener('focusin',()=>{focus=true;stop();});
- frame.addEventListener('focusout',e=>{if(!frame.contains(e.relatedTarget)){focus=false;schedule();}});
- track.addEventListener('pointerdown',()=>{interacting=true;paused=true;update();stop();});
- window.addEventListener('pointerup',()=>{if(interacting){interacting=false;schedule();}});
- window.addEventListener('pointercancel',()=>{if(interacting){interacting=false;schedule();}});
+ toggle.addEventListener('click',()=>{paused=!paused;overrideReading=!paused;schedule();});
+ track.addEventListener('mouseenter',()=>{hover=true;overrideReading=false;schedule();});track.addEventListener('mouseleave',()=>{hover=false;overrideReading=false;schedule();});
+ track.addEventListener('focusin',()=>{focus=true;overrideReading=false;schedule();});track.addEventListener('focusout',e=>{if(!track.contains(e.relatedTarget)){focus=false;overrideReading=false;schedule();}});
+ track.addEventListener('pointerdown',()=>{interacting=true;stop();update();});
+ function release(){if(interacting){interacting=false;sync();schedule();}}
+ window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
  track.addEventListener('keydown',e=>{if(e.target===track&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();manual(e.key==='ArrowRight'?1:-1);}});
- track.addEventListener('scroll',sync,{passive:true});
- window.addEventListener('resize',()=>{go(index);schedule();});
+ track.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',()=>{go(index);schedule();});
  document.addEventListener('visibilitychange',schedule);
- motion.addEventListener('change',()=>{if(motion.matches)paused=true;update();schedule();});
+ const motionChanged=()=>{if(motion.matches){paused=true;overrideReading=false;}schedule();};
+ if(motion.addEventListener)motion.addEventListener('change',motionChanged);else if(motion.addListener)motion.addListener(motionChanged);
  schedule();
 })();
