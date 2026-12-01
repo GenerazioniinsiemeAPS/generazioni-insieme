@@ -17,7 +17,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
       - run: python scripts/genera-pagine.py && git diff --exit-code
-      - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py
+      - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py && python scripts/verifica-sicurezza.py
       - name: Verifica sintassi Python prima dei browser
         run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps chromium
