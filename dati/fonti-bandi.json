@@ -1,0 +1,47 @@
+[
+  {
+    "id": "lazio",
+    "name": "Regione Lazio",
+    "url": "https://www.regione.lazio.it/documenti?ambito=Sociale+e+famiglie&categoria=Bandi+e+Avvisi&data_a=&data_da=&keyword_abstract=&keyword_numero_documento=",
+    "hosts": [
+      "www.regione.lazio.it",
+      "regione.lazio.it"
+    ],
+    "paths": [
+      "/documenti/"
+    ],
+    "portal": "https://bandiavvisi.regione.lazio.it/bandiavvisi/",
+    "note": "Avvisi sociali e portale regionale"
+  },
+  {
+    "id": "roma",
+    "name": "Roma Capitale",
+    "url": "https://www.comune.roma.it/web/it/bandi-e-concorsi.page?tem=sociale&tem=sociale1",
+    "hosts": [
+      "www.comune.roma.it",
+      "comune.roma.it"
+    ],
+    "paths": [
+      "/web/it/bando-concorso.page",
+      "/web/it/notizia.page",
+      "/web/it/avviso.page"
+    ],
+    "portal": "https://www.comune.roma.it/web/it/bandi-e-concorsi.page?tem=sociale&tem=sociale1",
+    "note": "Avvisi del settore sociale"
+  },
+  {
+    "id": "aprilia",
+    "name": "Comune di Aprilia",
+    "url": "https://www.comune.aprilia.lt.it/tipi-di-notizia/avvisi",
+    "hosts": [
+      "www.comune.aprilia.lt.it",
+      "comune.aprilia.lt.it"
+    ],
+    "paths": [
+      "/novita/",
+      "/notizie/"
+    ],
+    "portal": "https://www.comune.aprilia.lt.it/tipi-di-notizia/avvisi",
+    "note": "Avvisi comunali"
+  }
+]

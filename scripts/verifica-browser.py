@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright,expect
+import os,sys
+ROOT=Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)));Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}';errors=[];count=0
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,args=['--no-sandbox']);ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce');page=ctx.new_page()
+  page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:errors.append('Richiesta esterna: '+r.url) if not r.url.startswith(origin+'/') and not r.url.startswith('data:') else None)
+  ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') or r.request.url.startswith('data:') else r.abort())
+  page.on('response',lambda r:errors.append(f'Risorsa {r.status}: {r.url}') if r.status>=400 else None)
+  for w in (1440,768,390,320):
+   page.set_viewport_size({'width':w,'height':900})
+   for p in sorted(ROOT.glob('*.html')):
+    page.goto(origin+'/'+p.name,wait_until='load');count+=1
+    if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):errors.append(f'{p.name} {w}: overflow')
+    if w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html'):
+     out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
+  page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
+  nojs=browser.new_context(java_script_enabled=False);p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();nojs.close();browser.close()
+except Exception as e:errors.append(str(e))
+finally:server.shutdown();server.server_close()
+print(f'Layout: {count}; errori: {len(errors)}');print('\n'.join(errors));sys.exit(bool(errors))
