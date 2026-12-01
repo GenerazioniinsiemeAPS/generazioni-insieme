@@ -20,9 +20,37 @@ try:
    for p in sorted(ROOT.glob('*.html')):
     page.goto(origin+'/'+p.name,wait_until='load');count+=1
     if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):errors.append(f'{p.name} {w}: overflow')
-    if w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html'):
+    if w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html'):
      out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
   page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
+
+  # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
+  page.goto(origin+'/cerca.html');page.locator('#ricerca').fill('statuto 2025');page.locator('#ricerca-tipo').select_option('documenti');page.locator('#ricerca-avvia').click()
+  expect(page.locator('#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible(timeout=15000)
+  page.locator('#ricerca').fill('patrocinio richiesta');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati a[href="format/richiesta-patrocinio.html"]')).to_be_visible()
+  page.locator('#ricerca-tipo').select_option('bandi');page.locator('#ricerca').fill('Comunità Solidali 2026');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati').get_by_text('Comunità Solidali 2026',exact=True)).to_be_visible()
+  page.locator('#ricerca').fill('inesistente-zz-890');page.locator('#ricerca').press('Enter');expect(page.locator('#ricerca-stato')).to_have_text('0 risultati')
+  page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible()
+  page.locator('#catalogo-cerca').fill('inesistente-zz');expect(page.locator('#catalogo-stato')).to_have_text('0 contenuti')
+  # Foto di test solo in memoria, mai aggiunte all'archivio reale.
+  page.route('**/dati/catalogo-pubblico.json',lambda route:route.fulfill(json=[{'id':'test','tipo':'foto','titolo':'Album prova','descrizione':'Immagine di test','categoria':'Evento','anno':2026,'percorso':'assets/logo-web.webp'}]))
+  page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute('alt','Immagine di test');page.unroute('**/dati/catalogo-pubblico.json')
+  page.goto(origin+'/sala-stampa.html');expect(page.locator('[data-catalogo="notizie"] a[href="intervista.html"]')).to_be_visible()
+  page.goto(origin+'/nel-mondo.html');expect(page.locator('#mappa-sedi').get_by_role('heading',name='Roma — Italia')).to_be_visible();expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_be_visible()
+  page.goto(origin+'/modulistica.html');assert page.locator('a[download][href$=".rtf"]').count()==5
+  for model in sorted((ROOT/'format').glob('*.html')):
+   page.goto(origin+'/format/'+model.name);expect(page.locator('[contenteditable="true"]')).to_be_visible()
+   page.locator('[contenteditable="true"]').fill('Test compilazione locale')
+   page.evaluate('window.print=()=>window.__printCalled=true');page.locator('#stampa').click();assert page.evaluate('window.__printCalled===true')
+  page.goto(origin+'/redazione.html');page.locator('#red-titolo').fill('Prova locale')
+  page.locator('#red-esporta').click();expect(page.locator('#red-stato')).to_contain_text('conferma le autorizzazioni')
+  page.locator('#red-diritti').check()
+  with page.expect_download() as info:page.locator('#red-esporta').click()
+  import json
+  d=json.loads(Path(info.value.path()).read_text())
+  assert d['stato']=='bozza-da-revisionare' and d['titolo']=='Prova locale' and d['autorizzazioni_dichiarate']
+  expect(page.locator('#red-stato')).to_contain_text('Nessuna pubblicazione')
+  print('Funzioni portale: ricerca, archivio, sala stampa, mappa, format e redazione locale superate')
   nojs=browser.new_context(java_script_enabled=False);p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();nojs.close();browser.close()
 except Exception as e:errors.append(str(e))
 finally:server.shutdown();server.server_close()

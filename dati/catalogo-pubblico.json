@@ -26,5 +26,50 @@
     "categoria": "Pubblicazioni",
     "territorio": "",
     "percorso": "libri.html"
+  },
+  {
+    "id": "format-lettera-istituzionale",
+    "tipo": "documenti",
+    "titolo": "Lettera alle istituzioni",
+    "descrizione": "Modello istituzionale modificabile e stampabile.",
+    "categoria": "Modulistica",
+    "territorio": "",
+    "percorso": "format/lettera-istituzionale.html"
+  },
+  {
+    "id": "format-richiesta-patrocinio",
+    "tipo": "documenti",
+    "titolo": "Richiesta di patrocinio",
+    "descrizione": "Modello istituzionale modificabile e stampabile.",
+    "categoria": "Modulistica",
+    "territorio": "",
+    "percorso": "format/richiesta-patrocinio.html"
+  },
+  {
+    "id": "format-invito-istituzionale",
+    "tipo": "documenti",
+    "titolo": "Invito istituzionale",
+    "descrizione": "Modello istituzionale modificabile e stampabile.",
+    "categoria": "Modulistica",
+    "territorio": "",
+    "percorso": "format/invito-istituzionale.html"
+  },
+  {
+    "id": "format-collaborazione",
+    "tipo": "documenti",
+    "titolo": "Proposta di collaborazione",
+    "descrizione": "Modello istituzionale modificabile e stampabile.",
+    "categoria": "Modulistica",
+    "territorio": "",
+    "percorso": "format/collaborazione.html"
+  },
+  {
+    "id": "format-comunicato-stampa",
+    "tipo": "documenti",
+    "titolo": "Comunicato stampa",
+    "descrizione": "Modello istituzionale modificabile e stampabile.",
+    "categoria": "Modulistica",
+    "territorio": "",
+    "percorso": "format/comunicato-stampa.html"
   }
 ]
