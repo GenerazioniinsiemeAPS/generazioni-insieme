@@ -1,5 +1,13 @@
 # Collaudo finale — WEB PREMIUM ELITE
 
+## Conferme istituzionali dell'utente — 1 dicembre 2026
+
+L'utente ha confermato esplicitamente sede legale e recapiti già presenti nel portale: Viale Carlo Felice 101, 00185 Roma; telefono 06 77590895; email generazioniinsieme@virgilio.it; PEC generazioniinsieme@arubapec.it. Ha inoltre confermato il presidente e rappresentante legale Paolo Terrinoni e l'intero Consiglio direttivo riportato nel sito: Giancarlo Tesone (vicepresidente), Maurizio Pecatelli (segretario), Maurizio Todaro, Fiorella Terrinoni, Pietro Fazio e Massimo Di Franco (consiglieri). Conferme dell'utente, non verifica indipendente di delibere o dei corrispondenti campi RUNTS. Nessuna autorizzazione fotografica, privacy, amministrativa o al rilascio implicita.
+
+La sede legale e i recapiti sono confermati; non è stata confermata l'apertura operativa al pubblico, né la posizione cartografica puntuale. L'indicatore della mappa resta prudenzialmente grigio, in attesa di verifica dell'operatività. Nessuna nuova sede aggiunta. Aggiornati i contenuti del sito e la fonte dati delle sedi, senza modificare indirizzi o nominativi.
+
+Il precedente [collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46736517128) relativo al commit `7b279e66ba40916d3a0406b711fcab8ca0e1e694` è concluso con quattro job superati; audit 54 stati, zero violazioni automatiche, superamenti budget ed errori. [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46736517139) superata con riserva su Roma. Le nuove modifiche richiedono un nuovo collaudo. Nessun merge, deployment o spesa autorizzata.
+
 ## Riscontro della scheda individuale RUNTS — 1 dicembre 2026
 
 Evidenza: schermata del portale ministeriale trasmessa dall'utente nella sessione di progetto, con data 1 dicembre 2026 visibile sul dispositivo. Denominazione: GENERAZIONI INSIEME UNITI TRA PASSATO E FUTURO ASSOCIAZIONE DI PROMOZIONE SOCIALE; codice fiscale 96626670580; repertorio 154761; iscrizione e iscrizione nella sezione in data **7 luglio 2025**; atto costitutivo 8 maggio 2025. La determinazione regionale G08480 del **3 luglio 2025** è distinta dalla data effettiva di iscrizione. Il precedente limite relativo alla mancata acquisizione della scheda individuale è superato per i campi visibili nella schermata. Non si tratta di una visura integrale scaricata o di una verifica diretta in tempo reale via API. Recapiti, sede e direttivo non sono visibili nella porzione trasmessa e restano da confermare. Nessuna approvazione privacy, dei permessi o del rilascio presunta. La schermata originale non viene pubblicata nel repository; si registrano soltanto i dati istituzionali pertinenti.
@@ -57,8 +65,8 @@ L'identità grafica Generazioni Insieme APS rimane invariata. Integrazione esclu
 | Area | Evidenza richiesta | Stato |
 | --- | --- | --- |
 | Identità e RUNTS | Scheda ministeriale trasmessa il 1 dicembre 2026; determinazione G08480 del 3 luglio 2025, iscrizione 7 luglio 2025 | Riscontro acquisito per i campi visibili; dati ulteriori da confermare |
-| Sede e recapiti | Conferma autorizzata di indirizzo, email, PEC, telefono | Aperto |
-| Direttivo | Delibera o conferma aggiornata delle cariche | Aperto |
+| Sede e recapiti | Conferma esplicita dell'utente del 1 dicembre 2026 | Confermati; apertura operativa da verificare |
+| Direttivo | Conferma esplicita dell'utente del 1 dicembre 2026 | Confermato dall'utente |
 | Contenuti e sedi | Diritti, liberatorie, statuto/PDF, coordinate e sedi confermate | Aperto |
 | Privacy | Approvazione titolare, fornitori, ruoli, trasferimenti e conservazione | Aperto |
 | Redazione | Elenco autorizzati, permessi, prove accesso/revoca e app locale | Aperto |
