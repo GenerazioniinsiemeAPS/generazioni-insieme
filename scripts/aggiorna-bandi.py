@@ -9,11 +9,14 @@ UA='GenerazioniInsiemeAPS-Bandi/1.0'
 KEY=re.compile(r'associazion|terzo settore|\bAPS\b|\bETS\b|volontariat|co[- ]?progett|co[- ]?programmaz|intergenerazion|inclusione sociale|cittadinanza attiva|contribut[io]|finanziament',re.I)
 EXCLUDE=re.compile(r'graduatori|esito|liquidazion|aggiudicazion|nomina commission|elenco beneficiari|selezione n\. ?\d+ figura',re.I)
 AVV=re.compile(r'avvis|band[oi]|manifestazione|contribut|finanziament|co[- ]?progett|co[- ]?programmaz|opportunit',re.I)
+class SourceUnavailable(ValueError):
+ """Fonte esterna non verificabile in sicurezza."""
+
 class RestrictedRedirect(urllib.request.HTTPRedirectHandler):
  def __init__(self,hosts):self.hosts=hosts
  def redirect_request(self,req,fp,code,msg,headers,newurl):
   u=urlsplit(newurl)
-  if u.scheme!='https' or u.hostname not in self.hosts or u.username or u.password:raise ValueError('Redirect non autorizzato verso host '+(u.hostname or '(assente)'))
+  if u.scheme!='https' or u.hostname not in self.hosts or u.username or u.password:raise SourceUnavailable('Redirect non autorizzato verso host '+(u.hostname or '(assente)'))
   return super().redirect_request(req,fp,code,msg,headers,newurl)
 def fetch(url,hosts):
  u=urlsplit(url)
@@ -21,18 +24,18 @@ def fetch(url,hosts):
  op=urllib.request.build_opener(RestrictedRedirect(hosts))
  with op.open(urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'text/html,text/plain'}),timeout=15) as r:
   b=r.read(3_000_001)
-  if len(b)>3_000_000:raise ValueError('Risposta troppo grande')
+  if len(b)>3_000_000:raise SourceUnavailable('Risposta troppo grande')
   return b.decode(r.headers.get_content_charset() or 'utf-8',errors='replace')
 def get_source(src):
  u=urlsplit(src['url']);robots=urlunsplit((u.scheme,u.netloc,'/robots.txt','',''));rp=urllib.robotparser.RobotFileParser()
  try:rp.parse(fetch(robots,src['hosts']).splitlines())
  except urllib.error.HTTPError as ex:
-  if ex.code!=404:raise ValueError(f'Verifica robots.txt non riuscita (HTTP {ex.code})') from ex
+  if ex.code!=404:raise SourceUnavailable(f'Verifica robots.txt non riuscita (HTTP {ex.code})') from ex
   rp.parse([])
- except Exception as ex:raise ValueError('Verifica robots.txt non riuscita: '+str(ex)) from ex
- if not rp.can_fetch(UA,src['url']):raise ValueError('robots.txt non consente lettura')
+ except (OSError, SourceUnavailable) as ex:raise SourceUnavailable('Verifica robots.txt non riuscita: '+str(ex)) from ex
+ if not rp.can_fetch(UA,src['url']):raise SourceUnavailable('robots.txt non consente lettura')
  try:return fetch(src['url'],src['hosts'])
- except Exception as ex:raise ValueError('Acquisizione pagina non riuscita: '+str(ex)) from ex
+ except (OSError, SourceUnavailable) as ex:raise SourceUnavailable('Acquisizione pagina non riuscita: '+str(ex)) from ex
 def extract(src,html):
  soup=BeautifulSoup(html,'html.parser');scope=soup.select_one('main') or soup;links={};count=0
  for a in scope.select('a[href]'):
@@ -62,14 +65,14 @@ def extract(src,html):
   generic=src['id']=='lazio' and bool(re.match(r'avviso pubblico\s*[-–—]\s*determinazione',title,re.I))
   if not (AVV.search(context) and (KEY.search(context) or generic)) or EXCLUDE.search(context):continue
   url=urlunsplit((u.scheme,u.netloc,u.path,u.query,''));links[url]={'fonte':src['id'],'titolo':title,'url':url,'stato':'da-verificare'}
- if not count:raise ValueError('Nessun collegamento compatibile: verificare struttura della fonte')
+ if not count:raise SourceUnavailable('Nessun collegamento compatibile: verificare struttura della fonte')
  return list(links.values())[:40]
 def main():
  p=ROOT/'dati/bandi.json';data=json.loads(p.read_text());sources=json.loads((ROOT/'dati/fonti-bandi.json').read_text());prev=data['segnalazioni'];out=[];states=[];failed=False
  for src in sources:
   try:
    found=extract(src,get_source(src));out+=found;states.append({'id':src['id'],'stato':'controllo riuscito','numero':len(found)})
-  except Exception as e:
+  except (SourceUnavailable, OSError) as e:
    failed=True;out += [x for x in prev if x['fonte']==src['id']];states.append({'id':src['id'],'stato':'fonte non verificata; consultazione manuale necessaria; mantenute eventuali segnalazioni precedenti'});print(src['id'],type(e).__name__,str(e)[:160],file=sys.stderr)
- data.update(ultimo_controllo=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),fonti=states,segnalazioni=out);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');print(json.dumps(states,ensure_ascii=False));return int(failed)
+ data.update(ultimo_controllo=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),fonti=states,segnalazioni=out);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');print(json.dumps(states,ensure_ascii=False));return 2 if failed else 0
 if __name__=='__main__':raise SystemExit(main())

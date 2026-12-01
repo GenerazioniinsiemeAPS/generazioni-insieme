@@ -6,6 +6,7 @@ on:
       - '.github/workflows/collaudo-fonti-bandi.yml'
       - '.github/workflows/monitoraggio-bandi.yml'
       - 'scripts/aggiorna-bandi.py'
+      - 'scripts/test-bandi.py'
       - 'scripts/gestisci-bandi-manuali.py'
       - 'scripts/genera-pagine.py'
       - 'dati/fonti-bandi.json'
@@ -27,8 +28,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4==4.14.3
+      - name: Test gestione fonti e protezioni
+        run: python scripts/test-bandi.py
       - name: Acquisizione reale (solo copia effimera del runner)
-        run: python scripts/aggiorna-bandi.py
+        run: |
+          esito=0
+          python scripts/aggiorna-bandi.py || esito=$?
+          case "$esito" in
+            0) echo 'Tutte le fonti verificate' >> "$GITHUB_STEP_SUMMARY" ;;
+            2) echo '::warning::Verifica parziale: consultare manualmente le fonti non verificate'
+               echo '⚠️ Verifica parziale: consultazione manuale necessaria per le fonti non verificate. Vedere rapporto bandi.' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) exit "$esito" ;;
+          esac
       - name: Generazione e verifica anche in caso di fonte non disponibile
         if: always()
         run: python scripts/genera-pagine.py && python scripts/verifica-sito.py

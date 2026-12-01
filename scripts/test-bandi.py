@@ -23,7 +23,7 @@ class Test(unittest.TestCase):
   self.assertEqual([x['url'] for x in m.extract(s,html)],['https://www.comune.aprilia.lt.it/novita/b'])
  def test_robots_redirect_blocks_acquisition(self):
   s=json.loads((R/'dati/fonti-bandi.json').read_text())[1]
-  with patch.object(m,'fetch',side_effect=ValueError('Redirect non autorizzato verso host sso.comune.roma.it')) as fetch:
+  with patch.object(m,'fetch',side_effect=m.SourceUnavailable('Redirect non autorizzato verso host sso.comune.roma.it')) as fetch:
    with self.assertRaisesRegex(ValueError,'Verifica robots.txt non riuscita'):
     m.get_source(s)
    self.assertEqual(fetch.call_count,1)
@@ -41,8 +41,12 @@ class Test(unittest.TestCase):
    p.write_text(json.dumps({'segnalazioni':[previous],'archivio':[]}))
    (root/'dati/fonti-bandi.json').write_text(json.dumps(sources))
    with patch.object(m,'ROOT',root),patch.object(m,'get_source',side_effect=OSError('fonte non disponibile')),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-    self.assertEqual(m.main(),1)
+    self.assertEqual(m.main(),2)
    result=json.loads(p.read_text())
    self.assertEqual(result['segnalazioni'],[previous])
    self.assertEqual(len(result['fonti']),3)
+ def test_unexpected_error_is_not_source_warning(self):
+  with patch.object(m,'get_source',side_effect=RuntimeError('errore interno')):
+   with self.assertRaisesRegex(RuntimeError,'errore interno'):
+    m.main()
 if __name__=='__main__':unittest.main()
