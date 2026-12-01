@@ -87,3 +87,5 @@ jobs:
       - run: python scripts/verifica-browser.py
         env:
           GI_BROWSER: ${{ matrix.browser }}
+          # Il container esegue i test come root; Firefox richiede HOME di proprietà dell'utente corrente.
+          HOME: /root
