@@ -13,7 +13,7 @@ class RestrictedRedirect(urllib.request.HTTPRedirectHandler):
  def __init__(self,hosts):self.hosts=hosts
  def redirect_request(self,req,fp,code,msg,headers,newurl):
   u=urlsplit(newurl)
-  if u.scheme!='https' or u.hostname not in self.hosts or u.username or u.password:raise ValueError('Redirect non autorizzato')
+  if u.scheme!='https' or u.hostname not in self.hosts or u.username or u.password:raise ValueError('Redirect non autorizzato verso host '+(u.hostname or '(assente)'))
   return super().redirect_request(req,fp,code,msg,headers,newurl)
 def fetch(url,hosts):
  u=urlsplit(url)
@@ -27,10 +27,12 @@ def get_source(src):
  u=urlsplit(src['url']);robots=urlunsplit((u.scheme,u.netloc,'/robots.txt','',''));rp=urllib.robotparser.RobotFileParser()
  try:rp.parse(fetch(robots,src['hosts']).splitlines())
  except urllib.error.HTTPError as ex:
-  if ex.code!=404:raise
+  if ex.code!=404:raise ValueError(f'Verifica robots.txt non riuscita (HTTP {ex.code})') from ex
   rp.parse([])
+ except Exception as ex:raise ValueError('Verifica robots.txt non riuscita: '+str(ex)) from ex
  if not rp.can_fetch(UA,src['url']):raise ValueError('robots.txt non consente lettura')
- return fetch(src['url'],src['hosts'])
+ try:return fetch(src['url'],src['hosts'])
+ except Exception as ex:raise ValueError('Acquisizione pagina non riuscita: '+str(ex)) from ex
 def extract(src,html):
  soup=BeautifulSoup(html,'html.parser');scope=soup.select_one('main') or soup;links={};count=0
  for a in scope.select('a[href]'):
@@ -68,6 +70,6 @@ def main():
   try:
    found=extract(src,get_source(src));out+=found;states.append({'id':src['id'],'stato':'controllo riuscito','numero':len(found)})
   except Exception as e:
-   failed=True;out += [x for x in prev if x['fonte']==src['id']];states.append({'id':src['id'],'stato':'fonte non verificata; mantenute eventuali segnalazioni precedenti'});print(src['id'],type(e).__name__,str(e)[:160],file=sys.stderr)
+   failed=True;out += [x for x in prev if x['fonte']==src['id']];states.append({'id':src['id'],'stato':'fonte non verificata; consultazione manuale necessaria; mantenute eventuali segnalazioni precedenti'});print(src['id'],type(e).__name__,str(e)[:160],file=sys.stderr)
  data.update(ultimo_controllo=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),fonti=states,segnalazioni=out);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');print(json.dumps(states,ensure_ascii=False));return int(failed)
 if __name__=='__main__':raise SystemExit(main())

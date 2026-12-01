@@ -21,6 +21,18 @@ class Test(unittest.TestCase):
   s=json.loads((R/'dati/fonti-bandi.json').read_text())[2]
   html='<main><div><a href="/novita/a">Avviso pubblico per la viabilità</a><a href="/novita/b">Avviso per associazioni e volontariato</a></div></main>'
   self.assertEqual([x['url'] for x in m.extract(s,html)],['https://www.comune.aprilia.lt.it/novita/b'])
+ def test_robots_redirect_blocks_acquisition(self):
+  s=json.loads((R/'dati/fonti-bandi.json').read_text())[1]
+  with patch.object(m,'fetch',side_effect=ValueError('Redirect non autorizzato verso host sso.comune.roma.it')) as fetch:
+   with self.assertRaisesRegex(ValueError,'Verifica robots.txt non riuscita'):
+    m.get_source(s)
+   self.assertEqual(fetch.call_count,1)
+ def test_robots_disallows_source(self):
+  s=json.loads((R/'dati/fonti-bandi.json').read_text())[1]
+  with patch.object(m,'fetch',return_value='User-agent: *\nDisallow: /') as fetch:
+   with self.assertRaisesRegex(ValueError,'robots.txt non consente lettura'):
+    m.get_source(s)
+   self.assertEqual(fetch.call_count,1)
  def test_failed_source_retains_previous(self):
   sources=json.loads((R/'dati/fonti-bandi.json').read_text())
   previous={'fonte':'lazio','titolo':'Avviso precedente','url':'https://www.regione.lazio.it/documenti/1','stato':'da-verificare'}
