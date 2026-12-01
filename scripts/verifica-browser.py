@@ -108,6 +108,13 @@ try:
   opened.click();expect(page.locator('#mappa-sede-test-aperta')).to_be_focused()
   page.locator('#mappa-filtro').fill('Paese prova');expect(opened).to_be_visible();expect(page.locator('.world-marker-pending')).to_have_count(0)
   page.unroute('**/dati/sedi.json');page.unroute('**/dati/coordinate-sedi.json')
+  # Collegamento istituzionale RUNTS in entrambe le pagine, senza richieste esterne.
+  for name in ('link-utili.html','trasparenza.html'):
+   page.goto(origin+'/'+name)
+   runts=page.locator('#runts-ufficiale')
+   expect(runts).to_be_visible()
+   expect(runts).to_have_attribute('href','https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti')
+   expect(runts).to_have_accessible_name('Consulta il registro RUNTS')
   login_url='https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme'
   for name in ('modulistica.html','redazione.html'):
    page.goto(origin+'/'+name)
