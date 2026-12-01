@@ -15,7 +15,6 @@ files=sorted(ROOT.glob("*.html"))+[ROOT/"robots.txt"]
 for directory,extensions in {
     "assets":{".css",".js",".png",".jpg",".jpeg",".webp",".svg"},
     "documenti":{".pdf",".txt"},
-    "format":{".html",".rtf"},
     "notizie":{".txt"}
 }.items():
     files.extend(p for p in (ROOT/directory).rglob("*") if p.is_file() and p.suffix.lower() in extensions)
@@ -27,6 +26,7 @@ catalog=json.loads((ROOT/"dati/catalogo-pubblico.json").read_text())
 names={p.relative_to(ROOT).as_posix() for p in files}
 assert all(x["percorso"] in names for x in catalog), "Catalogo incompleto"
 assert len(names)==len(files)
+assert not any(n.startswith('format/') or Path(n).suffix.lower() in ('.rtf','.docx','.odt') for n in names), 'Modulistica riservata esclusa'
 commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
 manifest={"commit":commit,"tipo":"anteprima-locale-non-pubblicata","files":{p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
 guide="""GENERAZIONI INSIEME APS — ANTEPRIMA INTEGRALE

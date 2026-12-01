@@ -32,3 +32,7 @@ Non inserire dati personali superflui, documenti riservati o credenziali nel rep
 
 ## Consultazione dell'anteprima
 Dalla pagina del nuovo workflow scaricare l'artefatto `anteprima-integrale-non-pubblicata`, estrarre anche lo ZIP interno, leggere LEGGIMI.txt. Il server HTTP locale richiede Python 3 già disponibile. L'anteprima non modifica il sito in produzione. Per revisione grafica sono disponibili le immagini desktop e mobile del workflow. Non distribuire il pacchetto come versione approvata.
+
+## Aggiornamento modulistica
+
+La modulistica operativa è riservata, con cinque modelli nell'applicazione privata e logo circolare originale. Rimozione dei cinque HTML e cinque RTF dalla versione pubblica; lo statuto resta in Trasparenza. Il nuovo pacchetto pubblico non contiene i modelli. La cronologia del repository pubblico e le anteprime precedenti restano accessibili: non considerare segreti i modelli già distribuiti. La validazione funzionale privata e il nuovo ciclo pubblico devono essere acquisiti. Nessun merge autorizzato.

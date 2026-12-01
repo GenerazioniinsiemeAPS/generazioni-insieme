@@ -25,15 +25,15 @@ paths=read('indice-pagine.json')
 assert len(paths)==len(set(paths))
 for p in paths:assert valid_path(p) and p.endswith('.html'),p
 assert 'redazione.html' not in paths
-for p in sorted((R/'format').glob('*.html')):
+# La modulistica operativa non deve essere distribuita nel repository pubblico.
+assert not (R/'format').exists(), 'Cartella format non ammessa nel sito pubblico'
+assert not any(p.suffix.lower() in ('.rtf','.docx','.odt') for p in R.rglob('*') if p.is_file() and '.git' not in p.parts), 'Modelli operativi presenti'
+assert all(not x['percorso'].startswith('format/') for x in read('catalogo-pubblico.json'))
+assert all(not p.startswith('format/') for p in paths)
+for p in R.glob('*.html'):
  s=BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
- assert len(s.select('h1'))==1 and s.select_one('[contenteditable="true"]') and s.select_one('#stampa'),p.name
- assert s.select_one('meta[name=robots]')['content']=='noindex,nofollow',p.name
- for a in s.select('[href],[src]'):
-  u=a.get('href') or a.get('src')
-  assert (p.parent/u).resolve().is_relative_to(R) and (p.parent/u).is_file(),(p.name,u)
- assert p.with_suffix('.rtf').read_text(encoding='utf-8').startswith('{\\rtf1'),p.name
-print(f'Catalogo: {len(seen)} schede; indice: {len(paths)} pagine; format: {len(list((R/"format").glob("*.rtf")))}; verifiche superate')
+ assert not s.select('a[href^="format/"],[contenteditable="true"]'),p.name
+print(f'Catalogo: {len(seen)} schede; indice: {len(paths)} pagine; nessun format operativo pubblico; verifiche superate')
 
 # Coordinate facoltative: solo città di sedi presenti nell'archivio.
 sedi={x['id'] for x in read('sedi.json')}

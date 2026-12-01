@@ -49,7 +49,7 @@ try:
   # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
   page.goto(origin+'/cerca.html');page.locator('#ricerca').fill('statuto 2025');page.locator('#ricerca-tipo').select_option('documenti');page.locator('#ricerca-avvia').click()
   expect(page.locator('#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible(timeout=15000)
-  page.locator('#ricerca').fill('patrocinio richiesta');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati a[href="format/richiesta-patrocinio.html"]')).to_be_visible()
+  page.locator('#ricerca').fill('patrocinio');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati a[href="modulistica.html"]')).to_be_visible();expect(page.locator('#ricerca-risultati a[href^="format/"]')).to_have_count(0)
   page.locator('#ricerca-tipo').select_option('bandi');page.locator('#ricerca').fill('Comunità Solidali 2026');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati').get_by_text('Comunità Solidali 2026',exact=True)).to_be_visible()
   page.locator('#ricerca').fill('inesistente-zz-890');page.locator('#ricerca').press('Enter');expect(page.locator('#ricerca-stato')).to_have_text('0 risultati')
   page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible()
@@ -62,11 +62,13 @@ try:
   marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa)');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
   page.locator('#mappa-filtro').fill('inesistente-zz');expect(page.locator('#mappa-stato')).to_have_text('0 sedi nell’elenco · 0 città sulla mappa');expect(marker).to_have_count(0)
   page.locator('#mappa-filtro').fill('Italia');expect(marker).to_be_visible()
-  page.goto(origin+'/modulistica.html');assert page.locator('a[download][href$=".rtf"]').count()==5
-  for model in sorted((ROOT/'format').glob('*.html')):
-   page.goto(origin+'/format/'+model.name);expect(page.locator('[contenteditable="true"]')).to_be_visible()
-   page.locator('[contenteditable="true"]').fill('Test compilazione locale')
-   page.evaluate('window.print=()=>window.__printCalled=true');page.locator('#stampa').click();assert page.evaluate('window.__printCalled===true')
+  page.goto(origin+'/modulistica.html')
+  expect(page.locator('#mod-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/tree/main/format')
+  expect(page.locator('.mod-seal')).to_be_visible()
+  assert page.locator('.mod-seal').evaluate('el=>el.complete&&el.naturalWidth>0')
+  expect(page.locator('a[download],[contenteditable="true"],a[href^="format/"]')).to_have_count(0)
+  assert page.request.get(origin+'/format/lettera-istituzionale.html').status==404
+  assert page.request.get(origin+'/format/lettera-istituzionale.rtf').status==404
   page.goto(origin+'/redazione.html');expect(page.locator('#red-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme')
   expect(page.get_by_role('link',name='Apri una scheda redazionale')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new/choose')
   expect(page.get_by_role('link',name='Apri carica fotografie')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/upload/main/archivio/foto')
@@ -80,7 +82,7 @@ try:
   d=json.loads(Path(info.value.path()).read_text())
   assert d['stato']=='bozza-da-revisionare' and d['titolo']=='Prova locale' and d['autorizzazioni_dichiarate']
   expect(page.locator('#red-stato')).to_contain_text('Nessuna pubblicazione')
-  print('Funzioni portale: ricerca, archivio, sala stampa, mappa, format e redazione locale superate')
+  print('Funzioni portale: ricerca, archivio, sala stampa, mappa, accesso alla modulistica riservata e redazione locale superate')
   nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();expect(p.locator('.navlinks a[href="archivio.html"]')).to_be_visible();expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1');nojs.close();browser.close()
 except Exception as e:errors.append(str(e))
 finally:server.shutdown();server.server_close()
