@@ -124,6 +124,17 @@ try:
     for value in ('96626670580','154761','G08480 del 3 luglio 2025'):
      expect(page.locator('main').get_by_text(value,exact=True)).to_be_visible()
     expect(page.locator('main .notice')).to_contain_text('Posizione attuale da confermare nel RUNTS')
+    expect(page.locator('.transparency-grid > .card')).to_have_count(4)
+    expect(page.locator('.runts-details dt')).to_have_count(5)
+    for width in (320,390,768,1440):
+     page.set_viewport_size({'width':width,'height':900})
+     assert page.evaluate("""() => {
+      const grid=document.querySelector('.transparency-grid'), cards=[...grid.children], lead=cards[0].getBoundingClientRect(), rest=cards.slice(1).map(x=>x.getBoundingClientRect());
+      return Math.abs(lead.width-grid.getBoundingClientRect().width)<2 && rest.every(r=>r.top>=lead.bottom) &&
+       (innerWidth<=850 || rest.every(r=>Math.abs(r.top-rest[0].top)<2)) &&
+       getComputedStyle(cards[0].querySelector('h2')).overflowWrap==='normal' && document.documentElement.scrollWidth<=innerWidth+1;
+     }"""), f'Trasparenza: layout non conforme a {width}px'
+    page.set_viewport_size({'width':390,'height':844})
   login_url='https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme'
   for name in ('modulistica.html','redazione.html'):
    page.goto(origin+'/'+name)
