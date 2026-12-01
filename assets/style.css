@@ -175,3 +175,6 @@ html:not(.js) .nav-submenu a{white-space:normal;overflow-wrap:anywhere}
  main .budget th:first-child,main .budget td:first-child{overflow-wrap:anywhere}
  main .field input,main .field select,main .field textarea{min-width:0;max-width:100%}
 }
+
+/* Mappa locale: indicatori accessibili e schede testuali equivalenti. */
+.world-figure{margin:24px 0;max-width:900px}.world-map{position:relative;isolation:isolate;border:1px solid #718a73;border-radius:12px;background:#eef4f3}.world-map img{display:block;width:100%;height:auto;border-radius:12px}.world-figure figcaption{font-size:.875rem;color:var(--ink);margin-top:8px}.world-marker{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:#9b4014;color:#fff;font-size:26px;font-weight:bold;line-height:1;display:grid;place-items:center;box-shadow:0 0 0 2px #203d2d;z-index:1}.world-marker:hover{background:#203d2d}#mappa-sedi article:focus{outline:3px solid #1458a6;outline-offset:3px}body.high-contrast .world-marker{background:#102719;color:white}

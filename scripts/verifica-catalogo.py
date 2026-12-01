@@ -34,3 +34,13 @@ for p in sorted((R/'format').glob('*.html')):
   assert (p.parent/u).resolve().is_relative_to(R) and (p.parent/u).is_file(),(p.name,u)
  assert p.with_suffix('.rtf').read_text(encoding='utf-8').startswith('{\\rtf1'),p.name
 print(f'Catalogo: {len(seen)} schede; indice: {len(paths)} pagine; format: {len(list((R/"format").glob("*.rtf")))}; verifiche superate')
+
+# Coordinate facoltative: solo città di sedi presenti nell'archivio.
+sedi={x['id'] for x in read('sedi.json')}
+coords=read('coordinate-sedi.json')
+assert isinstance(coords,dict) and set(coords)<=sedi
+for key,c in coords.items():
+ assert c.get('precisione')=='citta' and isinstance(c.get('nota'),str) and c['nota'].strip(),key
+ assert type(c.get('lat')) in (int,float) and -90<=c['lat']<=90,key
+ assert type(c.get('lon')) in (int,float) and -180<=c['lon']<=180,key
+print(f'Coordinate indicative: {len(coords)} città; verifica superata')

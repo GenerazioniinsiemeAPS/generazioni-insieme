@@ -59,6 +59,9 @@ try:
   page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute('alt','Immagine di test');page.unroute('**/dati/catalogo-pubblico.json')
   page.goto(origin+'/sala-stampa.html');expect(page.locator('[data-catalogo="notizie"] a[href="intervista.html"]')).to_be_visible()
   page.goto(origin+'/nel-mondo.html');expect(page.locator('#mappa-sedi').get_by_role('heading',name='Roma — Italia')).to_be_visible();expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_be_visible()
+  marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa)');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
+  page.locator('#mappa-filtro').fill('inesistente-zz');expect(page.locator('#mappa-stato')).to_have_text('0 sedi nell’elenco · 0 città sulla mappa');expect(marker).to_have_count(0)
+  page.locator('#mappa-filtro').fill('Italia');expect(marker).to_be_visible()
   page.goto(origin+'/modulistica.html');assert page.locator('a[download][href$=".rtf"]').count()==5
   for model in sorted((ROOT/'format').glob('*.html')):
    page.goto(origin+'/format/'+model.name);expect(page.locator('[contenteditable="true"]')).to_be_visible()
@@ -66,6 +69,7 @@ try:
    page.evaluate('window.print=()=>window.__printCalled=true');page.locator('#stampa').click();assert page.evaluate('window.__printCalled===true')
   page.goto(origin+'/redazione.html');expect(page.locator('#red-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme')
   expect(page.get_by_role('link',name='Apri una scheda redazionale')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new/choose')
+  expect(page.get_by_role('link',name='Apri carica fotografie')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/upload/main/archivio/foto')
   assert page.locator('input[type="password"]').count()==0
   page.locator('#red-titolo').fill('Prova locale')
   page.locator('#red-esporta').click();expect(page.locator('#red-stato')).to_contain_text('conferma le autorizzazioni')

@@ -1,0 +1,8 @@
+{
+  "roma": {
+    "lat": 41.9,
+    "lon": 12.5,
+    "precisione": "citta",
+    "nota": "Centro indicativo della città; non è la posizione verificata della sede."
+  }
+}
