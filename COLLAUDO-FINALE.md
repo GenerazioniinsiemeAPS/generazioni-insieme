@@ -1,8 +1,21 @@
 # Collaudo finale — WEB PREMIUM ELITE
 
-## Aggiornamento collaudo scheda Trasparenza — 1 dicembre 2026
+## Riferimento tecnico consolidato — 1 dicembre 2026
 
-**Versione tecnica più recente verificata:** `54b928758cb49f840490cc6f38514c6f55e8db49`. [Collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783): quattro job riusciti; 23 test unitari, 26 pagine, 899 riferimenti senza errori, 312 verifiche responsive sui tre motori, 54 stati axe senza violazioni automatiche o superamenti budget. [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887829): successo con avviso di verifica parziale; consultazione manuale Roma ancora necessaria.
+**Versione tecnica di riferimento:** `3a2da3a341c3be9b051abfdf27358a368096c15d`. Anteprima non approvata; merge e deployment non autorizzati.
+
+- [Collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46732340143): quattro job riusciti; 23 test unitari, 26 pagine HTML, 899 riferimenti senza errori, 54 stati axe-core, zero violazioni automatiche, superamenti budget ed errori. Controlli geometrici di Trasparenza superati a 320, 390, 768 e 1440 px sui tre motori.
+- [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46732339912): successo con avviso di verifica parziale; 8 test superati, Lazio 10 e Aprilia 2 segnalazioni, Roma non verificabile automaticamente. Consultazione manuale ancora da accettare esplicitamente.
+- [Anteprima integrale](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46732340143/artifacts/15532509140): 58 risorse, integrità verificata dal workflow. [28 schermate](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46732340143/artifacts/15532679157) · [audit](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46732340143/artifacts/15534561548). Scadenza 8 dicembre 2026.
+- Revisione visiva riportata nella sessione di progetto: due schermate della nuova Trasparenza a 1440 e 390 px, scheda RUNTS a tutta larghezza, documenti sottostanti e titolo mobile leggibile; nessuna ulteriore rifinitura necessaria individuata. Non equivale a revisione integrale di tutte le pagine né a prova su dispositivi reali.
+- Verifica via API GitHub della redazione separata: repository privato, Pages disabilitato, fork disabilitato. Un account già noto al progetto dispone di permesso amministrativo; adeguatezza al principio del minimo privilegio, inventario completo delle autorizzazioni e prove di accesso/revoca ancora da verificare. Nessuna modifica ai permessi. Identificativo dell'account non ripetuto nella documentazione del sito.
+- Iscrizione storica RUNTS documentata; posizione attuale, dati associativi, privacy, diritti sui contenuti, accessibilità manuale e dominio ancora da validare. Nessuna approvazione presunta.
+
+Questo aggiornamento è esclusivamente documentale e non modifica il sito collaudato. Le sezioni successive conservano le evidenze storiche e non sostituiscono questo riferimento. Nessun merge, deployment o spesa autorizzata.
+
+## Storico collaudo scheda Trasparenza — 1 dicembre 2026
+
+**Versione tecnica storica verificata:** `54b928758cb49f840490cc6f38514c6f55e8db49`. [Collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783): quattro job riusciti; 23 test unitari, 26 pagine, 899 riferimenti senza errori, 312 verifiche responsive sui tre motori, 54 stati axe senza violazioni automatiche o superamenti budget. [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887829): successo con avviso di verifica parziale; consultazione manuale Roma ancora necessaria.
 
 [Anteprima integrale](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15531777876): 58 risorse, integrità verificata dal workflow. [Audit](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15531823958). [Schermate](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46729887783/artifacts/15532057831): archivio acquisito e inventario verificato, 26 PNG, nessuna schermata di Trasparenza. Scadenza artefatti 8 dicembre 2026.
 
