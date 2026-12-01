@@ -14,11 +14,25 @@
 - Configurazione di anteprima: dominio vuoto, indicizzazione disabilitata. Redazione separata privata, Pages e fork disabilitati (verifica precedente nella sessione); permessi individuali da validare. Noindex non equivale a riservatezza.
 - Nessuna conferma istituzionale ricevuta; nessuna rettifica indicata. Non dedurre approvazioni dal superamento dei test.
 
+## Riscontro istituzionale RUNTS — 1 dicembre 2026
+
+L'elenco ufficiale dei provvedimenti della Regione Lazio riporta la determinazione **G08480 del 3 luglio 2025**, relativa all'iscrizione nella sezione Associazioni di Promozione Sociale del seguente ente:
+
+- Denominazione riportata nell'atto: GENERAZIONI INSIEME UNITI TRA PASSATO E FUTURO ASSOCIAZIONE DI PROMOZIONE SOCIALE.
+- Codice fiscale: 96626670580.
+- Repertorio RUNTS: 154761.
+
+Fonti: [elenco regionale del 12 dicembre 2025, pagina 27](https://www.regione.lazio.it/sites/default/files/2025-12/Estrazione-provvedimenti-2025-12122025.pdf#page=27) e [elenco regionale del 28 gennaio 2026, pagina 1503](https://www.regione.lazio.it/sites/default/files/2026-01/Estrazione-provvedimenti-2025-28012026.pdf#page=1503).
+
+Riscontro documentale storico acquisito dal testo indicizzato degli elenchi istituzionali; apertura integrale e acquisizione della schermata PDF non riuscite. Non costituisce visura aggiornata al 1 dicembre 2026. La permanenza nel registro, eventuali variazioni e i dati attuali devono essere verificati nel [portale ufficiale RUNTS](https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti). Recapiti, sede e direttivo non sono certificati da questi elenchi. Nessuna approvazione del titolare presunta.
+
+L'identità grafica Generazioni Insieme APS rimane invariata. Integrazione esclusivamente documentale, nessuna modifica alle pagine HTML o alla versione tecnica collaudata, nessun merge o deployment.
+
 ### Registro delle verifiche residue
 
 | Area | Evidenza richiesta | Stato |
 | --- | --- | --- |
-| Identità e RUNTS | Visura o evidenza ufficiale, codice fiscale, qualifica APS | Aperto |
+| Identità e RUNTS | Determinazione regionale G08480 del 3 luglio 2025; visura attuale ancora necessaria | Iscrizione storica documentata; permanenza da verificare |
 | Sede e recapiti | Conferma autorizzata di indirizzo, email, PEC, telefono | Aperto |
 | Direttivo | Delibera o conferma aggiornata delle cariche | Aperto |
 | Contenuti e sedi | Diritti, liberatorie, statuto/PDF, coordinate e sedi confermate | Aperto |
