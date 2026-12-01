@@ -15,7 +15,7 @@ La verifica live è separata dai test di qualità del sito, senza soppressione d
 - [ ] Audit automatici conclusi e anomalie risolte.
 - [ ] Revisione manuale accessibilità e grafica, PDF e format.
 - [ ] Verifica permessi redattori, privacy, ruoli e conservazione.
-- [ ] Conferma ufficiale recapiti, sedi e collegamento Sinergie.
+- [ ] Conferma ufficiale recapiti e sedi di Generazioni Insieme APS.
 - [ ] Conferma dominio e configurazione SEO definitiva.
 - [ ] Decisione esplicita sul limite della fonte Roma Capitale.
 - [ ] Autorizzazione esplicita del titolare prima di merge e deployment.
@@ -35,4 +35,6 @@ Restano aperte la verifica manuale approfondita, i dati ufficiali, la validazion
 
 - Collaudo n. 11: Chromium (104 layout) e audit (64 stati) superati; Firefox e WebKit completano 104 layout ciascuno, con overflow a 320 px su associazione, bandi, collaborazioni e progettazione europea. Intervento successivo sui minimi intrinseci delle griglie, wrapping dei testi e dimensionamento dei pulsanti. Migliorata la diagnostica con elementi eccedenti il viewport. Nessun overflow nascosto a livello del documento; esito da acquisire sul commit correttivo.
 
-- [Qualità n. 12](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46633698158), commit 12aa4e59469182fa59ce57647a20e2bb2da22d62: 15 test unitari, 26 pagine e 953 riferimenti senza errori, 312 verifiche layout sui tre motori, 64 stati axe-core con zero violazioni automatiche e superamenti del budget. Verifica fonti n. 5: Roma Capitale ancora bloccata. Successivo intervento: mappa locale con base Natural Earth semplificata (dominio pubblico, https://www.naturalearthdata.com/about/terms-of-use/), coordinate indicative della città di Roma, filtro sedi e pannello redazionale con accessi diretti alla piattaforma privata. Nuovi test da eseguire. Non sono state aggiunte sedi né collegamenti Sinergie non confermati. L'area redazionale non è un CMS indipendente: GitHub gestisce autenticazione e caricamento.
+- [Qualità n. 12](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46633698158), commit 12aa4e59469182fa59ce57647a20e2bb2da22d62: 15 test unitari, 26 pagine e 953 riferimenti senza errori, 312 verifiche layout sui tre motori, 64 stati axe-core con zero violazioni automatiche e superamenti del budget. Verifica fonti n. 5: Roma Capitale ancora bloccata. Successivo intervento: mappa locale con base Natural Earth semplificata (dominio pubblico, https://www.naturalearthdata.com/about/terms-of-use/), coordinate indicative della città di Roma, filtro sedi e pannello redazionale con accessi diretti alla piattaforma privata. Nuovi test da eseguire. Non sono state aggiunte sedi non confermate. L'area redazionale non è un CMS indipendente: GitHub gestisce autenticazione e caricamento.
+
+- [Qualità n. 13](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46634950475): 15 test unitari, 26 pagine, 954 riferimenti, 312 verifiche responsive e 64 stati di audit superati. Chiarimento del titolare: il planisfero riguarda esclusivamente Generazioni Insieme APS; eliminato il riferimento improprio nella pagina internazionale. Nessuna sede ulteriore inventata. Nuova verifica da acquisire.
