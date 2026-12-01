@@ -62,9 +62,24 @@ try:
   expect(page.locator('#mappa-mondiale-esterna')).to_have_attribute('href','https://www.openstreetmap.org/#map=2/20/0')
   page.goto(origin+'/contatti.html');expect(page.locator('#contatti-mappa')).to_have_attribute('href','nel-mondo.html')
   page.goto(origin+'/nel-mondo.html');expect(page.locator('#mappa-sedi').get_by_role('heading',name='Roma — Italia')).to_be_visible();expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_be_visible()
-  marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa)');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
+  marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa) — da validare');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
   page.locator('#mappa-filtro').fill('inesistente-zz');expect(page.locator('#mappa-stato')).to_have_text('0 sedi nell’elenco · 0 città sulla mappa');expect(marker).to_have_count(0)
-  page.locator('#mappa-filtro').fill('Italia');expect(marker).to_be_visible()
+  page.locator('#mappa-filtro').fill('Italia');expect(marker).to_be_visible();expect(page.locator('.world-marker-pending')).to_have_count(1)
+  # Sede fittizia esclusivamente in memoria: verifica indicatore rosso e filtro.
+  import json
+  sedi_fixture=json.loads((ROOT/'dati/sedi.json').read_text())
+  coords_fixture=json.loads((ROOT/'dati/coordinate-sedi.json').read_text())
+  sedi_fixture.append({'id':'test-aperta','citta':'Citta prova','paese':'Paese prova','indirizzo':'Indirizzo prova','tipo':'Sede territoriale','stato':'aperta'})
+  coords_fixture['test-aperta']={'lat':12.34,'lon':-45.67,'precisione':'citta'}
+  page.route('**/dati/sedi.json',lambda r:r.fulfill(json=sedi_fixture))
+  page.route('**/dati/coordinate-sedi.json',lambda r:r.fulfill(json=coords_fixture))
+  page.goto(origin+'/nel-mondo.html')
+  opened=page.get_by_role('button',name='Vai alla scheda di Citta prova (posizione indicativa) — sede aperta')
+  expect(opened).to_be_visible()
+  assert opened.evaluate("el=>getComputedStyle(el,'::before').backgroundColor")=='rgb(199, 25, 38)'
+  opened.click();expect(page.locator('#mappa-sede-test-aperta')).to_be_focused()
+  page.locator('#mappa-filtro').fill('Paese prova');expect(opened).to_be_visible();expect(page.locator('.world-marker-pending')).to_have_count(0)
+  page.unroute('**/dati/sedi.json');page.unroute('**/dati/coordinate-sedi.json')
   page.goto(origin+'/modulistica.html')
   expect(page.locator('#mod-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/tree/main/format')
   expect(page.locator('.mod-seal')).to_be_visible()

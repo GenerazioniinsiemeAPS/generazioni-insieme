@@ -31,7 +31,7 @@ class Collaudo(unittest.TestCase):
     def sede_args(self):
         return ["--id=collaudo-fittizio", "--citta=Localita <test>", "--paese=Test",
                 "--indirizzo=Indirizzo fittizio", "--email=collaudo@example.invalid",
-                "--telefono=+39000000000"]
+                "--telefono=+39000000000", "--lat=12.34", "--lon=-45.67"]
 
     def test_sede_conferma_duplicati_generazione(self):
         data = self.root / "dati/sedi.json"
@@ -41,8 +41,13 @@ class Collaudo(unittest.TestCase):
         self.assertEqual(data.read_bytes(), original)
         self.run_script("aggiungi-sede.py", *args, "--conferma")
         after = data.read_bytes()
+        coords=self.root / "dati/coordinate-sedi.json"
+        self.assertEqual(json.loads(after)[-1]["stato"],"aperta")
+        self.assertEqual(json.loads(coords.read_text())["collaudo-fittizio"]["lat"],12.34)
+        coord_after=coords.read_bytes()
         self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
         self.assertEqual(data.read_bytes(), after)
+        self.assertEqual(coords.read_bytes(),coord_after)
         self.run_script("genera-pagine.py")
         page = self.root / "sedi.html"
         rendered = page.read_bytes()
@@ -59,13 +64,16 @@ class Collaudo(unittest.TestCase):
     def test_sede_dati_non_validi(self):
         data = self.root / "dati/sedi.json"
         before = data.read_bytes()
+        coords=self.root / "dati/coordinate-sedi.json"
+        before_coords=coords.read_bytes()
         for index, value in [(0, "--id=../test"), (1, "--citta= "),
-                             (4, "--email=errata"), (5, "--telefono=abc")]:
+                             (4, "--email=errata"), (5, "--telefono=abc"), (6, "--lat=91"), (7, "--lon=nan")]:
             with self.subTest(value=value):
                 args = self.sede_args()
                 args[index] = value
                 self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
                 self.assertEqual(data.read_bytes(), before)
+                self.assertEqual(coords.read_bytes(),before_coords)
 
     def test_seo_anteprima_produzione_e_ripristino(self):
         config = self.root / "dati/sito.json"

@@ -15,10 +15,11 @@ if($("mappa-sedi"))Promise.all([data("dati/sedi.json"),data("dati/coordinate-sed
   $("mappa-sedi").replaceChildren(...found.map(x=>{
    const a=card({titolo:x.citta+" — "+x.paese,descrizione:x.tipo+" · "+x.indirizzo+" · "+(x.nota||""),percorso:"sedi.html"});
    a.id="mappa-sede-"+x.id;a.tabIndex=-1;
+   const aperta=x.stato==="aperta";const status=element("p",aperta?"Sede aperta e confermata":"Sede da validare");status.className="world-seat-status";a.append(status);
    const l=element("a","Apri mappa della sede");l.href="https://www.openstreetmap.org/search?query="+encodeURIComponent(x.indirizzo+" "+x.paese);const p=element("p");p.append(l);a.append(p);
    const c=Object.hasOwn(coords,x.id)?coords[x.id]:null;
    if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lon)&&Math.abs(c.lat)<=90&&Math.abs(c.lon)<=180&&c.precisione==="citta"){
-    const b=element("button");b.type="button";b.className="world-marker";b.setAttribute("aria-label","Vai alla scheda di "+x.citta+" (posizione indicativa)");b.title=x.citta+" — posizione indicativa";
+    const b=element("button");b.type="button";b.className="world-marker "+(aperta?"world-marker-open":"world-marker-pending");b.setAttribute("aria-label","Vai alla scheda di "+x.citta+" (posizione indicativa) — "+(aperta?"sede aperta":"da validare"));b.title=x.citta+" — "+(aperta?"sede aperta":"da validare");
     b.style.left=((c.lon+180)/360*100)+"%";b.style.top=((90-c.lat)/180*100)+"%";b.addEventListener("click",()=>a.focus());points.push(b);count++;
    }
    return a

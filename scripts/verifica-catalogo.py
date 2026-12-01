@@ -36,9 +36,13 @@ for p in R.glob('*.html'):
 print(f'Catalogo: {len(seen)} schede; indice: {len(paths)} pagine; nessun format operativo pubblico; verifiche superate')
 
 # Coordinate facoltative: solo città di sedi presenti nell'archivio.
-sedi={x['id'] for x in read('sedi.json')}
+rows=read('sedi.json')
+sedi={x['id'] for x in rows}
+assert len(sedi)==len(rows)
+assert all(x.get('stato') in ('aperta','da-validare') for x in rows)
 coords=read('coordinate-sedi.json')
 assert isinstance(coords,dict) and set(coords)<=sedi
+assert all(x['id'] in coords for x in rows if x['stato']=='aperta'), 'Sede aperta senza coordinate'
 for key,c in coords.items():
  assert c.get('precisione')=='citta' and isinstance(c.get('nota'),str) and c['nota'].strip(),key
  assert type(c.get('lat')) in (int,float) and -90<=c['lat']<=90,key
