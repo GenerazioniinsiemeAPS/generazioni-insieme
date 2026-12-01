@@ -1,0 +1,25 @@
+name: Rassegna Terzo Settore — proposte da revisionare
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 7 * * 1'
+permissions:
+  contents: read
+jobs:
+  proposte:
+    if: github.event_name == 'workflow_dispatch' || vars.ABILITA_RASSEGNA_PERIODICA == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python scripts/raccogli-rassegna.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: rassegna-proposte-da-revisionare
+          path: .rassegna/proposte.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error

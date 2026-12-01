@@ -1,0 +1,26 @@
+[
+  {
+    "nome": "Forum Terzo Settore",
+    "feed": "https://www.forumterzosettore.it/feed/",
+    "archivio": "https://www.forumterzosettore.it/notizie/",
+    "condizioni": "https://www.forumterzosettore.it/disclaimer/",
+    "abilitata": false,
+    "autorizzazione": ""
+  },
+  {
+    "nome": "Cantiere Terzo Settore",
+    "feed": "https://www.cantiereterzosettore.it/feed/",
+    "archivio": "https://www.cantiereterzosettore.it/notizie/",
+    "condizioni": "https://www.cantiereterzosettore.it/note-legali/",
+    "abilitata": false,
+    "autorizzazione": ""
+  },
+  {
+    "nome": "CSVnet",
+    "feed": null,
+    "archivio": "https://csvnet.it/",
+    "condizioni": null,
+    "abilitata": false,
+    "autorizzazione": ""
+  }
+]
