@@ -1,5 +1,34 @@
 # Collaudo finale — WEB PREMIUM ELITE
 
+## Quadro consolidato al 1 dicembre 2026 — versione di riferimento
+
+**Commit tecnico collaudato:** `675f1d98e183005387e547809ef6fe5eb2d9ef6f`. Stato: anteprima non approvata; nessun merge o deployment autorizzato.
+
+- [Collaudo tecnico](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46727217260): quattro job riusciti; 23 test unitari, 26 pagine HTML, 899 riferimenti senza errori, 312 verifiche responsive (104 ciascuna su Chromium, Firefox e WebKit), 54 stati axe-core con zero violazioni automatiche, superamenti budget ed errori di esecuzione.
+- [Verifica fonti](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46727217219): successo con avviso di verifica parziale; 8 test superati. Lazio 10 e Aprilia 2 segnalazioni da verificare; Roma non verificata automaticamente, consultazione manuale necessaria. Nessun aggiramento delle restrizioni; aggiornamento giornaliero mantiene l'esito non zero per fonte indisponibile.
+- Rifiniture: riquadro Contatti compatto, titolo della mappa mondiale adattivo, messaggio dell'archivio fotografico privo di immagini autorizzate. Revisione visiva riportata nella sessione di progetto: sei schermate delle tre pagine (1440 e 390 px), senza anomalie bloccanti rilevate; le altre venti schermate del pacchetto aggiornato non sono state riesaminate individualmente.
+- [Anteprima integrale](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46727217260/artifacts/15531620471): 58 risorse, integrità verificata dal workflow. Digest ZIP esterno dichiarato da GitHub: SHA-256 `8e191cd21b4cd4a5b96e84ab4807c3e5e574ce300e6a936f5202ce2a473f8a9c`. [Schermate](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46727217260/artifacts/15531610505) · [Audit](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46727217260/artifacts/15532381272). Scadenza 8 dicembre 2026. Non è un rilascio pubblico.
+- Configurazione di anteprima: dominio vuoto, indicizzazione disabilitata. Redazione separata privata, Pages e fork disabilitati (verifica precedente nella sessione); permessi individuali da validare. Noindex non equivale a riservatezza.
+- Nessuna conferma istituzionale ricevuta; nessuna rettifica indicata. Non dedurre approvazioni dal superamento dei test.
+
+### Registro delle verifiche residue
+
+| Area | Evidenza richiesta | Stato |
+| --- | --- | --- |
+| Identità e RUNTS | Visura o evidenza ufficiale, codice fiscale, qualifica APS | Aperto |
+| Sede e recapiti | Conferma autorizzata di indirizzo, email, PEC, telefono | Aperto |
+| Direttivo | Delibera o conferma aggiornata delle cariche | Aperto |
+| Contenuti e sedi | Diritti, liberatorie, statuto/PDF, coordinate e sedi confermate | Aperto |
+| Privacy | Approvazione titolare, fornitori, ruoli, trasferimenti e conservazione | Aperto |
+| Redazione | Elenco autorizzati, permessi, prove accesso/revoca e app locale | Aperto |
+| Accessibilità | Tastiera, screen reader, zoom 200%, dispositivi reali, PDF; revisione visiva residua | Aperto |
+| Bandi Roma | Accettazione esplicita della consultazione manuale | Aperto |
+| Rassegna | Attualità delle fonti e autorizzazioni RSS prima di eventuale attivazione | Aperto |
+| Dominio | Conferma dominio HTTPS e SEO definitiva | Aperto |
+| Rilascio | Autorizzazione esplicita distinta per merge e deployment | Non autorizzato |
+
+I test automatici non costituiscono certificazione di conformità GDPR, WCAG o sicurezza. Nessun servizio a pagamento attivato. Questo aggiornamento riguarda esclusivamente documentazione; non modifica la versione tecnica sopra identificata.
+
 ## Accessibilità e prestazioni
 
 L'audit usa axe-core esclusivamente nel runner, senza aggiungere librerie al sito pubblico. Valuta le regole automatiche WCAG A/AA applicabili alle versioni 2.0, 2.1 e 2.2, su desktop e mobile, comprese le pagine dei format, il menu aperto e i risultati della ricerca. Le violazioni determinano un esito negativo; i casi da verificare manualmente restano nel rapporto. Non equivale a certificazione di conformità WCAG.
@@ -12,7 +41,7 @@ La verifica live è separata dai test di qualità del sito, senza soppressione d
 
 ## Gate pre-pubblicazione
 
-- [ ] Audit automatici conclusi e anomalie risolte.
+- [x] Audit automatici della versione tecnica di riferimento superati (vedere quadro consolidato; verifiche manuali ancora aperte).
 - [ ] Revisione manuale accessibilità e grafica, PDF e format.
 - [ ] Verifica permessi redattori, privacy, ruoli e conservazione.
 - [ ] Conferma ufficiale recapiti e sedi di Generazioni Insieme APS.
