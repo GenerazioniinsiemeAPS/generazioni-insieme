@@ -21,3 +21,12 @@ La verifica live è separata dai test di qualità del sito, senza soppressione d
 - [ ] Autorizzazione esplicita del titolare prima di merge e deployment.
 
 Nessun servizio a pagamento attivato. Nessun deployment autorizzato.
+
+## Evidenze e interventi del 1 dicembre 2026
+
+- Commit di riferimento già collaudato: `930b3fc913a7d7af9ca20e4bebbf192d57be8d11`. [Qualità n. 9](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46629117344): 15 test unitari, 26 pagine, 953 riferimenti, 104 layout Chromium e 64 stati axe-core; zero violazioni automatiche, zero superamenti del budget e zero errori di esecuzione.
+- [Rapporto audit](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46629117344/artifacts/15477632426): i casi incompleti riguardano color-contrast e label-content-name-mismatch, con simboli decorativi e il comando del menu. Revisione visiva d'insieme di [24 anteprime](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46629117344/artifacts/15477477394) (12 pagine, desktop e mobile). Non equivale a verifica grafica dettagliata di ogni pagina o a prova con screen reader. Artefatti con scadenza GitHub.
+- Successivo intervento: comando Menu con etichetta visibile, frecce CSS, alternativa di navigazione senza JavaScript, verifica dei controlli di leggibilità e tastiera. Matrice Firefox e WebKit aggiunta al workflow; esito da acquisire sul nuovo commit. WebKit automatizzato non equivale a collaudo su Safari/iPhone reali.
+- [Verifica fonti n. 2](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46629117550): Lazio 10 e Aprilia 2 segnalazioni da verificare; Roma Capitale ancora bloccata. Nessuna candidatura o pubblicazione automatica.
+
+Restano aperte la verifica manuale approfondita, i dati ufficiali, la validazione privacy e la decisione sulla fonte romana; non rimuovere i gate di pubblicazione.

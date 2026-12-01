@@ -6,12 +6,14 @@ from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 import os,sys
 ROOT=Path(__file__).resolve().parents[1]
+ENGINE=os.environ.get('GI_BROWSER','chromium')
+if ENGINE not in ('chromium','firefox','webkit'):raise ValueError('Browser non ammesso')
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)));Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}';errors=[];count=0
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,args=['--no-sandbox']);ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce');page=ctx.new_page()
+  options={'executable_path':os.environ.get('CHROMIUM_PATH') or None,'args':['--no-sandbox']} if ENGINE=='chromium' else {};browser=getattr(pw,ENGINE).launch(**options);ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce');page=ctx.new_page()
   page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:errors.append('Richiesta esterna: '+r.url) if not r.url.startswith(origin+'/') and not r.url.startswith('data:') else None)
   ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') or r.request.url.startswith('data:') else r.abort())
   page.on('response',lambda r:errors.append(f'Risorsa {r.status}: {r.url}') if r.status>=400 else None)
@@ -20,9 +22,24 @@ try:
    for p in sorted(ROOT.glob('*.html')):
     page.goto(origin+'/'+p.name,wait_until='load');count+=1
     if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):errors.append(f'{p.name} {w}: overflow')
-    if w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html'):
+    if ENGINE=='chromium' and w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html'):
      out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
-  page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
+  page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');expect(m).to_have_text('Menu');expect(m).to_have_accessible_name('Apri menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
+
+  # Verifica dei comandi di leggibilità e navigazione nei menu.
+  page.goto(origin+'/index.html');m=page.locator('.menu');m.click()
+  trigger=page.locator('.nav-trigger').filter(has_text='Risorse');trigger.focus();trigger.press('ArrowDown')
+  expect(trigger).to_have_attribute('aria-expanded','true')
+  expect(page.locator('.nav-group.open .nav-submenu a').first).to_be_focused()
+  page.keyboard.press('Escape');expect(trigger).to_have_attribute('aria-expanded','false');expect(trigger).to_be_focused()
+  page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false')
+  for control,cls in [('text','large-text'),('contrast','high-contrast')]:
+   button=page.locator('[data-accessibility="'+control+'"]');button.click()
+   expect(button).to_have_attribute('aria-pressed','true');assert page.locator('body').evaluate('(el,cls)=>el.classList.contains(cls)',cls)
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   button.click();expect(button).to_have_attribute('aria-pressed','false')
+  page.set_viewport_size({'width':1440,'height':900});expect(m).to_be_hidden()
+  page.set_viewport_size({'width':390,'height':844'})
 
   # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
   page.goto(origin+'/cerca.html');page.locator('#ricerca').fill('statuto 2025');page.locator('#ricerca-tipo').select_option('documenti');page.locator('#ricerca-avvia').click()
@@ -54,7 +71,7 @@ try:
   assert d['stato']=='bozza-da-revisionare' and d['titolo']=='Prova locale' and d['autorizzazioni_dichiarate']
   expect(page.locator('#red-stato')).to_contain_text('Nessuna pubblicazione')
   print('Funzioni portale: ricerca, archivio, sala stampa, mappa, format e redazione locale superate')
-  nojs=browser.new_context(java_script_enabled=False);p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();nojs.close();browser.close()
+  nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();expect(p.locator('.navlinks a[href="archivio.html"]')).to_be_visible();expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1');nojs.close();browser.close()
 except Exception as e:errors.append(str(e))
 finally:server.shutdown();server.server_close()
-print(f'Layout: {count}; errori: {len(errors)}');print('\n'.join(errors));sys.exit(bool(errors))
+print(f'Browser: {ENGINE}; layout: {count}; errori: {len(errors)}');print('\n'.join(errors));sys.exit(bool(errors))

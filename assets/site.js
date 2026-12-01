@@ -1,5 +1,13 @@
 "use strict";
 const menu=document.querySelector('.menu'),nav=document.querySelector('.navlinks');
+document.documentElement.classList.add('js');
+if(menu&&nav){
+ menu.textContent='Menu';
+ menu.type='button';
+ menu.setAttribute('aria-label','Apri menu');
+}
+// I simboli decorativi sono forme CSS, senza caratteri ambigui per le tecnologie assistive.
+document.querySelectorAll('.nav-chevron').forEach(el=>el.replaceChildren());
 if(menu&&nav){menu.addEventListener('click',()=>{const opened=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(opened));menu.setAttribute('aria-label',opened?'Chiudi menu':'Apri menu');});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Apri menu');}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')&&!nav.querySelector('.nav-group.open')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Apri menu');menu.focus();}});}
 document.querySelectorAll('#year').forEach(el=>el.textContent=String(new Date().getFullYear()));
 for(const b of document.querySelectorAll('[data-accessibility]')){b.addEventListener('click',()=>{const type=b.dataset.accessibility,cls=type==='text'?'large-text':'high-contrast';const enabled=document.body.classList.toggle(cls);b.setAttribute('aria-pressed',String(enabled));});}
