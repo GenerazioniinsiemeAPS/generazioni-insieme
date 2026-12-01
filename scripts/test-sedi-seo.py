@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Collaudi sedi e SEO esclusivamente su una copia temporanea."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class Collaudo(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "sito"
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(
+            ".git", ".anteprime", "__pycache__", ".venv", "node_modules"))
+
+    def run_script(self, name, *args, success=True):
+        result = subprocess.run([sys.executable, str(self.root / "scripts" / name), *args],
+                                cwd=self.root, capture_output=True, text=True)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def sede_args(self):
+        return ["--id=collaudo-fittizio", "--citta=Localita <test>", "--paese=Test",
+                "--indirizzo=Indirizzo fittizio", "--email=collaudo@example.invalid",
+                "--telefono=+39000000000"]
+
+    def test_sede_conferma_duplicati_generazione(self):
+        data = self.root / "dati/sedi.json"
+        original = data.read_bytes()
+        args = self.sede_args()
+        self.run_script("aggiungi-sede.py", *args, success=False)
+        self.assertEqual(data.read_bytes(), original)
+        self.run_script("aggiungi-sede.py", *args, "--conferma")
+        after = data.read_bytes()
+        self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
+        self.assertEqual(data.read_bytes(), after)
+        self.run_script("genera-pagine.py")
+        page = self.root / "sedi.html"
+        rendered = page.read_bytes()
+        soup = BeautifulSoup(rendered, "html.parser")
+        card = soup.select_one("#sede-collaudo-fittizio")
+        self.assertIsNotNone(card)
+        self.assertEqual(card.h3.get_text(), "Localita <test>")
+        self.assertIsNone(card.find("test"))
+        self.assertEqual(card.select_one('a[href^="mailto:"]')["href"], "mailto:collaudo@example.invalid")
+        self.run_script("genera-pagine.py")
+        self.assertEqual(page.read_bytes(), rendered)
+        self.run_script("verifica-sito.py")
+
+    def test_sede_dati_non_validi(self):
+        data = self.root / "dati/sedi.json"
+        before = data.read_bytes()
+        for index, value in [(0, "--id=../test"), (1, "--citta= "),
+                             (4, "--email=errata"), (5, "--telefono=abc")]:
+            with self.subTest(value=value):
+                args = self.sede_args()
+                args[index] = value
+                self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
+                self.assertEqual(data.read_bytes(), before)
+
+    def test_seo_anteprima_produzione_e_ripristino(self):
+        config = self.root / "dati/sito.json"
+        def configure(domain, live):
+            config.write_text(json.dumps({"dominio":domain,"indicizzabile":live}), encoding="utf-8")
+        configure("http://example.invalid", True)
+        self.run_script("configura-seo.py", success=False)
+        configure("https://example.invalid", True)
+        self.run_script("configura-seo.py")
+        self.run_script("verifica-sito.py")
+        self.assertTrue((self.root / "sitemap.xml").is_file())
+        configure("", False)
+        self.run_script("configura-seo.py")
+        self.run_script("verifica-sito.py")
+        self.assertFalse((self.root / "sitemap.xml").exists())
+
+if __name__ == "__main__":
+    unittest.main()

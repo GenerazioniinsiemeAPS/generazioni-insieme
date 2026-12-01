@@ -20,4 +20,6 @@ if live:
  ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);root=ET.Element('{'+ns+'}urlset')
  for u in urls:ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=u
  ET.ElementTree(root).write(R/'sitemap.xml',encoding='utf-8',xml_declaration=True);(R/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+d+'/sitemap.xml\n')
-else:(R/'robots.txt').write_text('User-agent: *\nDisallow: /\n# PRE-PUBBLICAZIONE: indicizzazione sospesa.\n')
+else:
+ (R/'sitemap.xml').unlink(missing_ok=True)
+ (R/'robots.txt').write_text('User-agent: *\nDisallow: /\n# PRE-PUBBLICAZIONE: indicizzazione sospesa.\n')

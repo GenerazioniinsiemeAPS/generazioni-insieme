@@ -40,6 +40,9 @@ if config['indicizzabile']:
   if [x.get('href') for x in s.select('link[rel=canonical]')]!=[url]:errors.append(p.name+': canonical')
  if 'Disallow: /' in robots:errors.append('Robots: indicizzazione bloccata')
 else:
+ if (R/'sitemap.xml').exists():errors.append('Sitemap presente in anteprima')
+ for p,s in pages.items():
+  if s.select('link[rel=canonical],meta[property="og:url"]'):errors.append(p.name+': URL SEO di produzione in anteprima')
  if 'Disallow: /' not in robots:errors.append('Robots: blocco anteprima inatteso')
  for p,s in pages.items():
   if s.select_one('meta[name=robots]').get('content')!='noindex,nofollow':errors.append(p.name+': robots anteprima')
