@@ -25,3 +25,7 @@ L'organizzazione deve disporre di un repository GitHub **privato** distinto, pro
 ## Bandi Roma Capitale — modalità complementare
 
 Il portale istituzionale resta collegato. In assenza di accesso automatizzato autorizzato, il redattore può consultare direttamente l'avviso e registrarne titolo e URL con scripts/gestisci-bandi-manuali.py --fonte roma --titolo ... --url ... --conferma-consultazione, quindi eseguire scripts/genera-pagine.py. L'archivio manuale è indipendente dai risultati automatici e non viene sovrascritto dal monitoraggio. Le voci sono sempre «da verificare». La presenza di una voce non attesta apertura o ammissibilità. Il collaudo live resta obbligatorio e non viene disattivato.
+
+## Configurazione effettiva del 1 dicembre 2026
+
+Il repository privato `GenerazioniinsiemeAPS/redazione-generazioni-insieme` è stato creato e il collegamento ChatGPT–GitHub in lettura e scrittura è verificato. GitHub Issues è abilitato, Pages è disattivato e i fork sono disabilitati. Sono disponibili cartelle editoriali, cinque format, moduli di richiesta e istruzioni. Il portale di collaudo collega la redazione con normali link, senza incorporare risorse esterne e senza richiedere credenziali sul sito. La separazione non equivale a verifica dei permessi individuali o a conformità GDPR. Non è ancora un CMS indipendente; il trasferimento dei materiali approvati resta manuale.

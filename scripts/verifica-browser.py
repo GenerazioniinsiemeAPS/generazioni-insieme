@@ -42,7 +42,10 @@ try:
    page.goto(origin+'/format/'+model.name);expect(page.locator('[contenteditable="true"]')).to_be_visible()
    page.locator('[contenteditable="true"]').fill('Test compilazione locale')
    page.evaluate('window.print=()=>window.__printCalled=true');page.locator('#stampa').click();assert page.evaluate('window.__printCalled===true')
-  page.goto(origin+'/redazione.html');page.locator('#red-titolo').fill('Prova locale')
+  page.goto(origin+'/redazione.html');expect(page.locator('#red-accesso')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme')
+  expect(page.get_by_role('link',name='Apri una scheda redazionale')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new/choose')
+  assert page.locator('input[type="password"]').count()==0
+  page.locator('#red-titolo').fill('Prova locale')
   page.locator('#red-esporta').click();expect(page.locator('#red-stato')).to_contain_text('conferma le autorizzazioni')
   page.locator('#red-diritti').check()
   with page.expect_download() as info:page.locator('#red-esporta').click()
