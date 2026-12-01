@@ -32,3 +32,5 @@ Nessun servizio a pagamento attivato. Nessun deployment autorizzato.
 Restano aperte la verifica manuale approfondita, i dati ufficiali, la validazione privacy e la decisione sulla fonte romana; non rimuovere i gate di pubblicazione.
 
 - Collaudo n. 10: i tre job browser non hanno avviato i test a causa di un errore di sintassi alla riga 42 dello script verifica-browser.py. Corretto il refuso; aggiunto controllo compileall prima dell'installazione dei browser. I risultati di compatibilità restano da verificare sul commit correttivo.
+
+- Collaudo n. 11: Chromium (104 layout) e audit (64 stati) superati; Firefox e WebKit completano 104 layout ciascuno, con overflow a 320 px su associazione, bandi, collaborazioni e progettazione europea. Intervento successivo sui minimi intrinseci delle griglie, wrapping dei testi e dimensionamento dei pulsanti. Migliorata la diagnostica con elementi eccedenti il viewport. Nessun overflow nascosto a livello del documento; esito da acquisire sul commit correttivo.

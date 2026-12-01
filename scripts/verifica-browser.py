@@ -21,7 +21,12 @@ try:
    page.set_viewport_size({'width':w,'height':900})
    for p in sorted(ROOT.glob('*.html')):
     page.goto(origin+'/'+p.name,wait_until='load');count+=1
-    if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):errors.append(f'{p.name} {w}: overflow')
+    if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):
+     details=page.evaluate("""() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+       elements:[...document.querySelectorAll('main *,header *,footer *')].map(e=>({e,r:e.getBoundingClientRect()}))
+       .filter(({e,r})=>r.width>0&&r.right>innerWidth+1&&!e.closest('.budget'))
+       .slice(0,12).map(({e,r})=>({tag:e.tagName,cls:String(e.className),right:Math.round(r.right),width:Math.round(r.width)}))})""")
+     errors.append(f'{p.name} {w}: overflow {details}')
     if ENGINE=='chromium' and w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html'):
      out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
   page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');expect(m).to_have_text('Menu');expect(m).to_have_accessible_name('Apri menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0

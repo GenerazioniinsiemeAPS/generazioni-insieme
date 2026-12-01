@@ -160,3 +160,18 @@ html:not(.js) .nav{display:block;padding-block:12px}
 html:not(.js) .navlinks{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;overflow:visible;max-height:none;box-shadow:none;padding:12px 0}
 html:not(.js) .nav-submenu{display:grid;position:static;min-width:0;max-width:none;box-shadow:none;margin:0;padding:6px;gap:2px}
 html:not(.js) .nav-submenu a{white-space:normal;overflow-wrap:anywhere}
+
+/* Reflow interbrowser: minimi intrinseci dei contenuti su schermi stretti.
+   Non nascondere l'overflow del documento: i test devono rilevarlo. */
+@media(max-width:600px){
+ main .wrap{width:calc(100% - 32px);max-width:100%;min-width:0}
+ main .grid,main .split,main .kpis,main .timeline,main .opportunity-grid,main .participation-grid,main .form-grid{grid-template-columns:minmax(0,1fr)}
+ main .grid>*,main .split>*,main .kpis>*,main .timeline>*,main .opportunity-grid>*,main .participation-grid>*,main .form-grid>*{min-width:0;max-width:100%}
+ main h1,main h2,main h3,main p,main li,main .badge-status,main .btn,main .note,main .tag,main .quote{overflow-wrap:anywhere;word-break:normal}
+ main h1,main h2{hyphens:auto}
+ main .btn{min-width:0;max-width:100%;white-space:normal;display:inline-block}
+ main .card,main .feature,main .phase,main .kpi,main .cta-panel,main .form-shell{min-width:0;max-width:100%}
+ main .budget{max-width:100%;min-width:0;overflow-x:auto}
+ main .budget th:first-child,main .budget td:first-child{overflow-wrap:anywhere}
+ main .field input,main .field select,main .field textarea{min-width:0;max-width:100%}
+}
