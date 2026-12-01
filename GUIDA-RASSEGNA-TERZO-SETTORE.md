@@ -8,6 +8,8 @@ Verificare articolo originale, data di pubblicazione e data dell'evento, pertine
 ## Fonti della selezione iniziale
 - 30 novembre 2026 — Forum Terzo Settore: [Giovani e impegno civico: incontro a Roma](https://www.forumterzosettore.it/2026/11/30/litalia-ripudia-la-guerra-giovani-terzo-settore-e-servizio-civile-insieme-per-costruire-la-pace-il-17-dicembre-a-roma/)
 - 30 novembre 2026 — Cantiere Terzo Settore: [Gli adempimenti di dicembre per il non profit](https://www.cantiereterzosettore.it/dicembre-2026-le-principali-scadenze-per-gli-enti-non-profit/)
+- 25 novembre 2026 — Forum Terzo Settore: [Modena conclude l’anno da capitale del volontariato](https://www.forumterzosettore.it/2026/11/25/modena-capitale-italiana-del-volontariato-2026-il-5-dicembre-la-cerimonia-di-chiusura/)
 - 17 novembre 2026 — CSVnet: [Rafforzare la collaborazione nei territori](https://csvnet.it/component/content/article/5672-assistenti-sociali-e-volontariato-un-protocollo-per-rafforzare-la-collaborazione-sui-territori?Itemid=893&catid=144)
 - 17 novembre 2026 — Forum Terzo Settore: [Premio GenP: spazio ai giovani nelle associazioni](https://www.forumterzosettore.it/2026/11/17/acri-premiazione-genp-giovani-che-partecipano-il-4-dicembre-a-roma/)
-- 16 novembre 2026 — Forum Terzo Settore: [Ottant’anni di partecipazione democratica](https://www.forumterzosettore.it/2026/11/16/cittadinanzattiva-cittadini-della-repubblica-80-anni-di-partecipazione-tra-diritti-e-rovesci/)
+
+Verifica del 1 dicembre 2026: aperte le cinque pagine originali della selezione aggiornata. La precedente scheda sulla partecipazione democratica è stata sostituita perché la pagina specifica non era recuperabile durante la verifica. Non si presume che la fonte sia definitivamente indisponibile.

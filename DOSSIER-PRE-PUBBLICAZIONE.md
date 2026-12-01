@@ -42,3 +42,7 @@ Allineate le istruzioni pubbliche al file HTML autonomo con logo incorporato, ag
 
 ## Rassegna esterna
 Aggiunta la selezione Terzo Settore in primo piano: notizie esterne datate, sintesi originali e collegamenti alle fonti. Carosello locale controllabile, nessun nuovo tracciamento. Prima selezione 1 dicembre 2026, manutenzione redazionale necessaria; non è un feed in tempo reale. Procedura in GUIDA-RASSEGNA-TERZO-SETTORE.md. Nuovi test da acquisire. Il collaudo n. 21 precedente è riuscito.
+
+## Esito rassegna
+- [Qualità n. 22](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46657751420), commit 6eab20d1b25a8349e17d349888ae7a7de3e0c6a4: quattro job riusciti; 15 unit test, 312 verifiche layout, 54 stati axe senza violazioni automatiche o superamenti budget, 26 pagine e 956 riferimenti, anteprima di 58 risorse. Avanzamento manuale, rotazione con clock di prova, pausa/ripresa e preferenza movimento ridotto superati sui tre motori. Nei log del server HTTP locale compaiono avvisi BrokenPipeError da richieste interrotte, senza fallimenti dei job. Fonte Roma ancora negativa nel controllo n. 15. Verifica delle notizie il 1 dicembre 2026: sostituita la scheda non recuperabile con notizia originale verificata sulla conclusione di Modena capitale del volontariato; nuovo collaudo necessario. Nessuna pubblicazione.
+La rassegna resta a manutenzione editoriale, non feed live. Prima del rilascio verificare di nuovo pertinenza, date e raggiungibilità delle fonti.
