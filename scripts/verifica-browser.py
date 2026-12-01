@@ -65,6 +65,8 @@ try:
   page.locator('#ricerca').fill('inesistente-zz-890');page.locator('#ricerca').press('Enter');expect(page.locator('#ricerca-stato')).to_have_text('0 risultati')
   page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible()
   page.locator('#catalogo-cerca').fill('inesistente-zz');expect(page.locator('#catalogo-stato')).to_have_text('0 contenuti')
+  expect(page.locator('[data-catalogo="foto"] .catalog-empty')).to_be_visible()
+  expect(page.locator('[data-catalogo="documenti"] .catalog-empty')).to_be_visible()
   # Foto di test solo in memoria, mai aggiunte all'archivio reale.
   page.route('**/dati/catalogo-pubblico.json',lambda route:route.fulfill(json=[{'id':'test','tipo':'foto','titolo':'Album prova','descrizione':'Immagine di test','categoria':'Evento','anno':2026,'percorso':'assets/logo-web.webp'}]))
   page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute('alt','Immagine di test');page.unroute('**/dati/catalogo-pubblico.json')
@@ -89,6 +91,9 @@ try:
   page.goto(origin+'/index.html');expect(page.locator('#home-mappa')).to_have_attribute('href','nel-mondo.html');page.locator('#home-mappa').click();expect(page).to_have_url(origin+'/nel-mondo.html')
   expect(page.locator('#mappa-mondiale-esterna')).to_have_attribute('href','https://www.openstreetmap.org/#map=2/20/0')
   page.goto(origin+'/contatti.html');expect(page.locator('#contatti-mappa')).to_have_attribute('href','nel-mondo.html')
+  expect(page.locator('.contact-map a')).to_be_visible()
+  assert page.locator('.contact-map').bounding_box()['height']<250, 'Riquadro contatti troppo alto'
+  page.goto(origin+'/nel-mondo.html');expect(page.locator('h1.world-title')).to_have_text('Generazioni Insieme nel mondo')
   page.goto(origin+'/nel-mondo.html');expect(page.locator('#mappa-sedi').get_by_role('heading',name='Roma — Italia')).to_be_visible();expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_be_visible()
   marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa) — da validare');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
   page.locator('#mappa-filtro').fill('inesistente-zz');expect(page.locator('#mappa-stato')).to_have_text('0 sedi nell’elenco · 0 città sulla mappa');expect(marker).to_have_count(0)

@@ -237,3 +237,6 @@ body.high-contrast .hero-split .hero-copy .lead{color:white}
   html.js header .nav{flex-wrap:wrap}
   html.js .navlinks.open{position:static;inset:auto;flex:0 0 100%;width:100%;max-height:none;overflow:visible;box-shadow:none;padding:8px 0 12px}
 }
+
+/* Rifiniture pre-pubblicazione: contatti, titolo mondo e archivio. */
+.contact-map{display:flex;align-items:center;justify-content:center;padding:clamp(16px,3vw,28px);text-align:center;background:var(--sage);border:1px solid var(--line);border-radius:16px;min-width:0}.contact-map a{font-weight:700;overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}.catalog-empty{grid-column:1/-1;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}.catalog-empty h3{margin:0 0 8px}.catalog-empty p{margin:0}body.high-contrast .contact-map{background:#fff}@media(max-width:600px){main h1.world-title{font-size:clamp(1.9rem,8vw,2.6rem);overflow-wrap:normal;word-break:normal}body.large-text main h1.world-title{font-size:clamp(2rem,8.5vw,2.8rem)}#contatti .split{gap:16px}}
