@@ -1,4 +1,5 @@
 name: Fonti bandi — verifica istituzionale
+run-name: FONTI BANDI — Verifica istituzionale esterna (senza pubblicazione)
 on:
   pull_request:
     paths:

@@ -1,4 +1,5 @@
 name: Qualità sito — PREMIUM ELITE
+run-name: WEB PREMIUM ELITE — Collaudo tecnico del sito (senza pubblicazione)
 on:
   pull_request:
   workflow_dispatch:
