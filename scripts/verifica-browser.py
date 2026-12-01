@@ -33,6 +33,17 @@ try:
 
   # Verifica dei comandi di leggibilità e navigazione nei menu.
   page.goto(origin+'/index.html');m=page.locator('.menu');m.click()
+  # Menu mobile aperto nel flusso: niente sovrapposizione alla Home.
+  for width in (320,390,768):
+   page.set_viewport_size({'width':width,'height':844})
+   assert page.evaluate("""() => {
+    const nav=document.querySelector('.navlinks'), header=document.querySelector('header'), main=document.querySelector('main');
+    return nav.classList.contains('open') && getComputedStyle(nav).position==='static' &&
+     nav.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom+1 &&
+     header.getBoundingClientRect().bottom<=main.getBoundingClientRect().top+1 &&
+     document.documentElement.scrollWidth<=innerWidth+1;
+   }""")
+  page.set_viewport_size({'width':390,'height':844})
   trigger=page.locator('.nav-trigger').filter(has_text='Risorse');trigger.focus();trigger.press('ArrowDown')
   expect(trigger).to_have_attribute('aria-expanded','true')
   expect(page.locator('.nav-group.open .nav-submenu a').first).to_be_focused()

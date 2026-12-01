@@ -230,3 +230,10 @@ body.high-contrast .hero-split .hero-copy .lead{color:white}
 
 /* Ingresso unico, senza autenticazione simulata. */
 .utility-private{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #203d2d;border-radius:8px;background:#203d2d;color:white!important;font-weight:700;text-decoration:none}.utility-private:hover{text-decoration:underline}.private-gateway{max-width:760px;margin-top:24px}.news-state{font-size:.875rem;color:var(--ink)}.news-track{scroll-behavior:auto}.news-card{box-sizing:border-box}body.high-contrast .utility-private{background:#102719;color:white!important}
+
+/* Menu mobile nel flusso della pagina: nessuna sovrapposizione a contenuti o focus. */
+@media (max-width:1100px){
+  html.js header{position:static}
+  html.js header .nav{flex-wrap:wrap}
+  html.js .navlinks.open{position:static;inset:auto;flex:0 0 100%;width:100%;max-height:none;overflow:visible;box-shadow:none;padding:8px 0 12px}
+}
