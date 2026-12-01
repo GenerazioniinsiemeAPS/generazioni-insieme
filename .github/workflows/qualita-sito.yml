@@ -67,7 +67,10 @@ jobs:
   compatibilita:
     name: Compatibilità — ${{ matrix.browser }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
+    # Immagine ufficiale con browser e dipendenze già presenti, stessa versione del pacchetto Python.
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.57.0-noble
     strategy:
       fail-fast: false
       matrix:
@@ -76,13 +79,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.12'
-      - run: python -m pip install playwright==1.57.0
+      - run: python -m pip install --no-cache-dir playwright==1.57.0
       - name: Verifica sintassi Python prima dei browser
         run: python -m compileall -q scripts
-      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Verifica browser preinstallato
+        run: python -m playwright install --list
       - run: python scripts/verifica-browser.py
         env:
           GI_BROWSER: ${{ matrix.browser }}
