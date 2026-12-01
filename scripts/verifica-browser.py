@@ -112,6 +112,7 @@ try:
   expect(page.get_by_role('link',name='Apri una scheda redazionale')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new/choose')
   expect(page.get_by_role('link',name='Apri carica fotografie')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/upload/main/archivio/foto')
   expect(page.locator('#red-app')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/blob/main/strumenti/redazione-locale.html')
+  expect(page.locator('#red-rassegna')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new?template=rassegna.yml')
   expect(page.locator('#red-nuova-sede')).to_have_attribute('href','https://github.com/GenerazioniinsiemeAPS/redazione-generazioni-insieme/issues/new?template=nuova-sede.yml')
   expect(page.get_by_text('Il logo circolare è già incorporato',exact=False)).to_be_visible()
   assert page.locator('input[type="password"]').count()==0

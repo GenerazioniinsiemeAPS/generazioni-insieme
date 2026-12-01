@@ -26,6 +26,7 @@ catalog=json.loads((ROOT/"dati/catalogo-pubblico.json").read_text())
 names={p.relative_to(ROOT).as_posix() for p in files}
 assert all(x["percorso"] in names for x in catalog), "Catalogo incompleto"
 assert len(names)==len(files)
+assert not any('proposte' in Path(n).name.lower() or n.startswith('.rassegna/') or n in ('dati/fonti-rassegna.json','dati/rassegna-approvata.json') for n in names), 'Materiali editoriali esclusi dal pacchetto pubblico'
 assert not any(n.startswith('format/') or Path(n).suffix.lower() in ('.rtf','.docx','.odt') for n in names), 'Modulistica riservata esclusa'
 commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
 manifest={"commit":commit,"tipo":"anteprima-locale-non-pubblicata","files":{p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
