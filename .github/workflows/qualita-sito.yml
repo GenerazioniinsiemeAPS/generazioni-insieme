@@ -18,6 +18,8 @@ jobs:
       - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
       - run: python scripts/genera-pagine.py && git diff --exit-code
       - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/verifica-browser.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -39,6 +41,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps chromium
       - name: Installa motore di audit (solo runner)
         run: npm install --prefix "$RUNNER_TEMP/gi-audit" --ignore-scripts --no-audit --no-fund axe-core@4.14.1
@@ -67,6 +71,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: python scripts/verifica-browser.py
         env:

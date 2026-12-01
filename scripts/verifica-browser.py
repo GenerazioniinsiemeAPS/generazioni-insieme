@@ -39,7 +39,7 @@ try:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    button.click();expect(button).to_have_attribute('aria-pressed','false')
   page.set_viewport_size({'width':1440,'height':900});expect(m).to_be_hidden()
-  page.set_viewport_size({'width':390,'height':844'})
+  page.set_viewport_size({'width':390,'height':844})
 
   # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
   page.goto(origin+'/cerca.html');page.locator('#ricerca').fill('statuto 2025');page.locator('#ricerca-tipo').select_option('documenti');page.locator('#ricerca-avvia').click()

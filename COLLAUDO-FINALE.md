@@ -30,3 +30,5 @@ Nessun servizio a pagamento attivato. Nessun deployment autorizzato.
 - [Verifica fonti n. 2](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/46629117550): Lazio 10 e Aprilia 2 segnalazioni da verificare; Roma Capitale ancora bloccata. Nessuna candidatura o pubblicazione automatica.
 
 Restano aperte la verifica manuale approfondita, i dati ufficiali, la validazione privacy e la decisione sulla fonte romana; non rimuovere i gate di pubblicazione.
+
+- Collaudo n. 10: i tre job browser non hanno avviato i test a causa di un errore di sintassi alla riga 42 dello script verifica-browser.py. Corretto il refuso; aggiunto controllo compileall prima dell'installazione dei browser. I risultati di compatibilità restano da verificare sul commit correttivo.
