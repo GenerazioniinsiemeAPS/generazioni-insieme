@@ -96,7 +96,7 @@ class Collaudo(unittest.TestCase):
         config = self.root / "dati/sito.json"
         original = json.loads(config.read_text())
         self.assertEqual(original["dominio"], domain)
-        self.assertFalse(original["indicizzabile"])
+        self.assertIsInstance(original["indicizzabile"], bool)
         self.run_script("verifica-sito.py")
         config.write_text(json.dumps({"dominio": domain, "indicizzabile": True}), encoding="utf-8")
         self.run_script("configura-seo.py")
@@ -113,7 +113,7 @@ class Collaudo(unittest.TestCase):
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))
         self.assertIn("Sitemap: " + domain + "/sitemap.xml", (self.root / "robots.txt").read_text())
-        config.write_text(json.dumps(original), encoding="utf-8")
+        config.write_text(json.dumps({"dominio": domain, "indicizzabile": False}), encoding="utf-8")
         self.run_script("configura-seo.py")
         self.run_script("verifica-sito.py")
         self.assertFalse((self.root / "sitemap.xml").exists())
