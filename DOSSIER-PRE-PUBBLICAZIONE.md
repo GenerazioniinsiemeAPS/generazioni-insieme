@@ -1,5 +1,9 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Ripartizione degli incarichi — 4 dicembre 2026
+
+Indicazioni esplicite dell'utente: Pietro Fazio gestisce la parte tecnica, lo sviluppo e la manutenzione; Paolo Terrinoni e Pietro Fazio gestiscono la redazione riservata e i contenuti. Generazioni Insieme APS resta titolare del trattamento. La bozza privacy (sezione 7) è stata aggiornata nel commit 0d8f5cc748732a4cd001ac160ffc4ec88dd93ec6. La visibilità privata del repository redazione-generazioni-insieme è stata verificata direttamente via GitHub. Non sono stati modificati né verificati individualmente i permessi dei due incaricati; formalizzazione degli incarichi, istruzioni privacy, accessi individuali e prove di revoca restano da completare. Nessuna approvazione integrale dell'informativa dedotta da questa conferma. Restano da definire gestione della posta e conservazione, eventuali servizi ulteriori e DPO, ruoli dei fornitori e trasferimenti, nonché le restanti verifiche di rilascio. Nessun merge, indicizzazione o modifica alla produzione.
+
 ## Collaudo SEO n. 45 — dominio ufficiale
 
 Commit verificato: 8548eb2bda0e8ea728a16d2bf868a9c43259cf01. [Qualità n. 45](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47353265708): quattro job riusciti (verifica, audit accessibilità e risorse, Firefox, WebKit); step dei test SEO e sicurezza, Chromium e creazione anteprima riusciti. Il nuovo test esercita canonical, og:url, sitemap senza duplicati, robots e ripristino delle protezioni esclusivamente in copia temporanea. [Fonti n. 38](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47353265681): job riuscito; l'esito aggregato non certifica la disponibilità di ogni fonte. Verificati gli esiti dei singoli step, non i log integrali. 
