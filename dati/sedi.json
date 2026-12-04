@@ -1,0 +1,13 @@
+[
+  {
+    "id": "roma",
+    "citta": "Roma",
+    "paese": "Italia",
+    "indirizzo": "Viale Carlo Felice 101, 00185 Roma",
+    "tipo": "Sede legale",
+    "email": "generazioniinsieme@virgilio.it",
+    "telefono": "+390677590895",
+    "nota": "Sede legale e recapiti confermati il 1 dicembre 2026. Accesso al pubblico e orari non ancora verificati.",
+    "stato": "da-validare"
+  }
+]

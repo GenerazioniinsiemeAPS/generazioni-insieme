@@ -1,0 +1,101 @@
+name: Qualità sito — PREMIUM ELITE
+run-name: WEB PREMIUM ELITE — Collaudo tecnico del sito (senza pubblicazione)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verifica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
+      - run: python scripts/genera-pagine.py && python scripts/configura-seo.py && git diff --exit-code
+      - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py && python scripts/verifica-sicurezza.py
+      - run: python scripts/test-rassegna.py && python scripts/genera-rassegna.py --verifica
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/verifica-browser.py
+      - name: Pacchetto locale protetto (solo configurazione anteprima)
+        id: anteprima
+        run: |
+          if python -c 'import json,sys; sys.exit(json.load(open("dati/sito.json"))["indicizzabile"])'; then
+            python scripts/prepara-anteprima.py
+            echo "creato=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Candidato produzione: pacchetto anteprima non generato"
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: steps.anteprima.outputs.creato == 'true'
+        with:
+          name: anteprima-integrale-non-pubblicata
+          path: .anteprima-integrale/Generazioni_Insieme_Anteprima.zip
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: anteprime-premium-elite
+          path: .anteprime/*.png
+          include-hidden-files: true
+          retention-days: 7
+  audit:
+    name: Accessibilità e risorse — audit tecnico
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
+      - run: python -m playwright install --with-deps chromium
+      - name: Installa motore di audit (solo runner)
+        run: npm install --prefix "$RUNNER_TEMP/gi-audit" --ignore-scripts --no-audit --no-fund axe-core@4.14.1
+      - name: Audit pagine, stati interattivi e peso risorse
+        run: python scripts/audit-qualita.py "$RUNNER_TEMP/gi-audit/node_modules/axe-core/axe.min.js"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: audit-accessibilita-risorse
+          path: .audit/rapporto.json
+          include-hidden-files: true
+          retention-days: 7
+  compatibilita:
+    name: Compatibilità — ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Immagine ufficiale con browser e dipendenze già presenti, stessa versione del pacchetto Python.
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.57.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python -m pip install --no-cache-dir playwright==1.57.0
+      - name: Verifica sintassi Python prima dei browser
+        run: python -m compileall -q scripts
+      - name: Verifica browser preinstallato
+        run: python -m playwright install --list
+      - run: python scripts/verifica-browser.py
+        env:
+          GI_BROWSER: ${{ matrix.browser }}
+          # Il container esegue i test come root; Firefox richiede HOME di proprietà dell'utente corrente.
+          HOME: /root
