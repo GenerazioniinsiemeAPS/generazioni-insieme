@@ -90,5 +90,33 @@ class Collaudo(unittest.TestCase):
         self.run_script("verifica-sito.py")
         self.assertFalse((self.root / "sitemap.xml").exists())
 
+    def test_seo_dominio_ufficiale_e_protezioni(self):
+        import xml.etree.ElementTree as ET
+        domain = "https://www.generazioniinsieme.org"
+        config = self.root / "dati/sito.json"
+        original = json.loads(config.read_text())
+        self.assertEqual(original["dominio"], domain)
+        self.assertFalse(original["indicizzabile"])
+        self.run_script("verifica-sito.py")
+        config.write_text(json.dumps({"dominio": domain, "indicizzabile": True}), encoding="utf-8")
+        self.run_script("configura-seo.py")
+        self.run_script("verifica-sito.py")
+        expected = set()
+        for page in self.root.glob("*.html"):
+            url = domain + "/" + ("" if page.name == "index.html" else page.name)
+            expected.add(url)
+            soup = BeautifulSoup(page.read_text(), "html.parser")
+            self.assertEqual([x.get("href") for x in soup.select('link[rel=canonical]')], [url])
+            self.assertEqual([x.get("content") for x in soup.select('meta[property="og:url"]')], [url])
+            self.assertEqual(soup.select_one('meta[name=robots]')["content"], "index,follow")
+        locations = [x.text for x in ET.parse(self.root / "sitemap.xml").findall("{*}url/{*}loc")]
+        self.assertEqual(set(locations), expected)
+        self.assertEqual(len(locations), len(expected))
+        self.assertIn("Sitemap: " + domain + "/sitemap.xml", (self.root / "robots.txt").read_text())
+        config.write_text(json.dumps(original), encoding="utf-8")
+        self.run_script("configura-seo.py")
+        self.run_script("verifica-sito.py")
+        self.assertFalse((self.root / "sitemap.xml").exists())
+
 if __name__ == "__main__":
     unittest.main()
