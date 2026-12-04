@@ -1,3 +1,3 @@
 User-agent: *
-Disallow: /
-# PRE-PUBBLICAZIONE: indicizzazione sospesa.
+Allow: /
+Sitemap: https://www.generazioniinsieme.org/sitemap.xml

@@ -1,5 +1,9 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Candidato SEO di produzione — 4 dicembre 2026
+
+Configurazione indicizzabile true esclusivamente nel ramo di collaudo; 26 pagine con canonical e og:url sul dominio ufficiale, sitemap e robots di produzione. Le pagine pubbliche di accesso redazionale sono semplici gateway senza materiali riservati. Il workflow rigenera e confronta SEO e contenuti; il pacchetto ZIP protetto rimane disponibile solo in configurazione anteprima. I test SEO continuano a verificare entrambe le configurazioni su copia temporanea. Nessun deployment autorizzato; PR in bozza. CNAME sul main verificato: www.generazioniinsieme.org. Base di ripristino main: 56cdd268c18271083ce9b59372f90405e4408016. Esito del nuovo collaudo da acquisire prima del rilascio.
+
 ## Chiusura delle autorizzazioni residue — 4 dicembre 2026
 
 L'utente ha confermato esplicitamente autorizzazione alla pubblicazione di testi, fotografie, lettere e documenti; validazione definitiva dei dati istituzionali e sedi; verifica manuale dell'accessibilità; verifica dei permessi individuali della redazione privata; accettazione della consultazione manuale dei bandi di Roma Capitale. Conferme registrate come dichiarazioni dell'utente, non come nuove verifiche indipendenti. Si procede alla preparazione SEO e al collaudo del candidato, senza autorizzazione al merge o deployment. Base main per eventuale ripristino: 56cdd268c18271083ce9b59372f90405e4408016 (da ricontrollare immediatamente prima del rilascio). Conservare il CNAME di produzione. Le precedenti annotazioni di attesa delle cinque conferme sono superate da questa registrazione.
