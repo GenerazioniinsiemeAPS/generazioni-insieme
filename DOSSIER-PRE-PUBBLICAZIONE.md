@@ -1,5 +1,14 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Aggiornamento operativo — 4 dicembre 2026
+
+- Dominio ufficiale https://www.generazioniinsieme.org acquistato presso DominiOK; importo 20,73 EUR e scadenza visualizzata 29 novembre 2027. Account associativo e 2FA attiva, verifica proprietà GitHub e controllo DNS riusciti secondo le schermate dell'utente. HTTPS e raggiungibilità confermati dall'utente, non verificati indipendentemente in questa sessione.
+- GitHub Pages pubblica dal branch main; la versione PREMIUM ELITE resta nel branch di collaudo. Conservare CNAME e TXT di verifica. Nessun ulteriore intervento DNS previsto.
+- Commit 13dbadb2c750896f091220d6fdf2393ad383a1ba: dominio HTTPS impostato in dati/sito.json, indicizzabile false. [Qualità n. 42](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47351660081) e [Fonti n. 35](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47351660039) concluse con successo, verificato via GitHub; dettaglio dei job e riserve sulle fonti da esaminare.
+- Commit 3700d73b47d360cb55964e919e8394b974b68104: bozza privacy aggiornata per dominio, registrar e DNS; nuovo collaudo necessario. Approvazione del titolare, ruoli fornitori, trasferimenti, conservazione e verifica effettiva dei cookie ancora aperti.
+- Le conferme istituzionali e il riscontro RUNTS del 1 dicembre restano quelli documentati nelle sezioni successive. Nessuna nuova approvazione implicita.
+- Prima del rilascio: verifiche manuali di accessibilità, contenuti e sedi, accessi redazionali, riserve fonti, privacy; generazione SEO definitiva solo previa autorizzazione, nuovo collaudo, autorizzazione esplicita al merge e deployment. Nessuna pubblicazione della nuova versione autorizzata.
+
 ## Conferme istituzionali dell'utente — 1 dicembre 2026
 
 L'utente ha confermato esplicitamente sede legale e recapiti già presenti nel portale: Viale Carlo Felice 101, 00185 Roma; telefono 06 77590895; email generazioniinsieme@virgilio.it; PEC generazioniinsieme@arubapec.it. Ha inoltre confermato il presidente e rappresentante legale Paolo Terrinoni e l'intero Consiglio direttivo riportato nel sito: Giancarlo Tesone (vicepresidente), Maurizio Pecatelli (segretario), Maurizio Todaro, Fiorella Terrinoni, Pietro Fazio e Massimo Di Franco (consiglieri). Conferme dell'utente, non verifica indipendente di delibere o dei corrispondenti campi RUNTS. Nessuna autorizzazione fotografica, privacy, amministrativa o al rilascio implicita.
