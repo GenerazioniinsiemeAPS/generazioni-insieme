@@ -43,6 +43,8 @@ def inspect(s):
                 errors.append("Risorsa link non locale")
         if tag.name=="a":
             href=tag.get("href","").strip()
+            if "github.com/login" in href.lower() or "redazione-generazioni-insieme" in href.lower():
+                errors.append("Collegamento alla redazione privata nel sito pubblico")
             if href and urlsplit(href).scheme.lower() not in ("","https","http","mailto","tel"):
                 errors.append("Schema link non ammesso")
     return errors

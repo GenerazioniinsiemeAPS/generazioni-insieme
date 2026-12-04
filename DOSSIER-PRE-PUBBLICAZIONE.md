@@ -1,5 +1,9 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Correzione 1.0.1 — separazione redazionale
+
+Su richiesta dell'utente rimossi i collegamenti di autenticazione GitHub dalle 26 pagine pubbliche, la scheda area riservata dalla home e i collegamenti ai vecchi gateway. I due URL precedenti mostrano soltanto una pagina istituzionale neutra. Aggiornata la descrizione privacy, da validare per la revisione 1.0.1; mantenuti accessi e repository privato. Test browser aggiornati e controllo statico contro collegamenti alla redazione privata. Nessuna modifica al backup 1.0. Collaudo PR prima del merge.
+
 ## Candidato SEO di produzione — 4 dicembre 2026
 
 Configurazione indicizzabile true esclusivamente nel ramo di collaudo; 26 pagine con canonical e og:url sul dominio ufficiale, sitemap e robots di produzione. Le pagine pubbliche di accesso redazionale sono semplici gateway senza materiali riservati. Il workflow rigenera e confronta SEO e contenuti; il pacchetto ZIP protetto rimane disponibile solo in configurazione anteprima. I test SEO continuano a verificare entrambe le configurazioni su copia temporanea. Nessun deployment autorizzato; PR in bozza. CNAME sul main verificato: www.generazioniinsieme.org. Base di ripristino main: 56cdd268c18271083ce9b59372f90405e4408016. Esito del nuovo collaudo da acquisire prima del rilascio.

@@ -138,15 +138,15 @@ try:
   login_url='https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme'
   for name in ('modulistica.html','redazione.html'):
    page.goto(origin+'/'+name)
-   expect(page.locator('main h1')).to_have_text('Area riservata')
-   expect(page.locator('main a[href="'+login_url+'"]')).to_be_visible()
+   expect(page.locator('main h1')).to_have_text('Risorse istituzionali')
+   expect(page.locator('a[href="'+login_url+'"]')).to_have_count(0)
    expect(page.locator('main form,main input,main textarea,main [contenteditable],a[download],a[href^="format/"]')).to_have_count(0)
    assert page.locator('input[type="password"]').count()==0
   assert page.request.get(origin+'/format/lettera-istituzionale.html').status==404
   assert page.request.get(origin+'/format/lettera-istituzionale.rtf').status==404
-  page.goto(origin+'/index.html');assert page.locator('header a[href="'+login_url+'"]').count()==1
+  page.goto(origin+'/index.html');assert page.locator('a[href="'+login_url+'"]').count()==0
   photo=page.locator('.hero-visual img');expect(photo).to_be_visible();assert photo.evaluate('el=>el.complete&&el.naturalWidth>0')
-  print('Funzioni portale: ricerca, archivio, sala stampa, mappa e accesso privato superate')
+  print('Funzioni portale: ricerca, archivio, sala stampa, mappa e separazione redazionale superate')
   nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();expect(p.locator('.navlinks a[href="archivio.html"]')).to_be_visible();expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1');nojs.close();browser.close()
 except Exception as e:errors.append(str(e))
 finally:server.shutdown();server.server_close()
