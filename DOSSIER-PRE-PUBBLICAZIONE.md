@@ -1,5 +1,19 @@
 # Dossier pre-pubblicazione — Generazioni Insieme APS
 
+## Collaudo SEO n. 45 — dominio ufficiale
+
+Commit verificato: 8548eb2bda0e8ea728a16d2bf868a9c43259cf01. [Qualità n. 45](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47353265708): quattro job riusciti (verifica, audit accessibilità e risorse, Firefox, WebKit); step dei test SEO e sicurezza, Chromium e creazione anteprima riusciti. Il nuovo test esercita canonical, og:url, sitemap senza duplicati, robots e ripristino delle protezioni esclusivamente in copia temporanea. [Fonti n. 38](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/47353265681): job riuscito; l'esito aggregato non certifica la disponibilità di ogni fonte. Verificati gli esiti dei singoli step, non i log integrali. 
+
+### Sequenza di rilascio controllato
+
+1. Approvazione documentata della privacy da parte del titolare, verifiche manuali residue di accessibilità, contenuti, sedi e permessi; decisione sulle fonti non disponibili.
+2. Solo dopo tali verifiche e autorizzazione alla preparazione di produzione, impostare indicizzabile true e generare canonical, sitemap e robots con scripts/configura-seo.py. Adeguare il test di anteprima alle condizioni di rilascio mantenendo i controlli in copia temporanea.
+3. Nuovo collaudo integrale del candidato; controllare integrabilità della PR, preservare il CNAME sul main, registrare il commit di produzione precedente per eventuale ripristino.
+4. Autorizzazione esplicita al merge e deployment; verificare il deployment Pages e HTTPS, redirect, canonical, sitemap, navigazione e risorse sul dominio reale.
+5. Configurare Search Console e inviare la sitemap solo dopo la verifica della versione definitiva pubblicata.
+
+Nessun cambio al main, DNS o indicizzazione in questa fase. Nessuna approvazione privacy o autorizzazione di rilascio dedotta dai test.
+
 ## Aggiornamento operativo — 4 dicembre 2026
 
 - Dominio ufficiale https://www.generazioniinsieme.org acquistato presso DominiOK; importo 20,73 EUR e scadenza visualizzata 29 novembre 2027. Account associativo e 2FA attiva, verifica proprietà GitHub e controllo DNS riusciti secondo le schermate dell'utente. HTTPS e raggiungibilità confermati dall'utente, non verificati indipendentemente in questa sessione.
