@@ -68,11 +68,11 @@ def extract(src,html):
  if not count:raise SourceUnavailable('Nessun collegamento compatibile: verificare struttura della fonte')
  return list(links.values())[:40]
 def main():
- p=ROOT/'dati/bandi.json';data=json.loads(p.read_text());sources=json.loads((ROOT/'dati/fonti-bandi.json').read_text());prev=data['segnalazioni'];out=[];states=[];failed=False
+ p=ROOT/'dati/bandi.json';data=json.loads(p.read_text());sources=json.loads((ROOT/'dati/fonti-bandi.json').read_text());prev=data['segnalazioni'];out=[];states=[];failed=0
  for src in sources:
   try:
    found=extract(src,get_source(src));out+=found;states.append({'id':src['id'],'stato':'controllo riuscito','numero':len(found)})
   except (SourceUnavailable, OSError) as e:
-   failed=True;out += [x for x in prev if x['fonte']==src['id']];states.append({'id':src['id'],'stato':'fonte non verificata; consultazione manuale necessaria; mantenute eventuali segnalazioni precedenti'});print(src['id'],type(e).__name__,str(e)[:160],file=sys.stderr)
- data.update(ultimo_controllo=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),fonti=states,segnalazioni=out);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');print(json.dumps(states,ensure_ascii=False));return 2 if failed else 0
+   failed+=1;out += [x for x in prev if x['fonte']==src['id']];states.append({'id':src['id'],'stato':'fonte non verificata; consultazione manuale necessaria; mantenute eventuali segnalazioni precedenti'});print(src['id'],type(e).__name__,str(e)[:160],file=sys.stderr)
+ data.update(ultimo_controllo=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'),fonti=states,segnalazioni=out);p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');print(json.dumps(states,ensure_ascii=False));return 2 if failed==len(sources) or not sources else 3 if failed else 0
 if __name__=='__main__':raise SystemExit(main())
