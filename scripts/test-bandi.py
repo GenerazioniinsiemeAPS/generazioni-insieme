@@ -45,6 +45,19 @@ class Test(unittest.TestCase):
    result=json.loads(p.read_text())
    self.assertEqual(result['segnalazioni'],[previous])
    self.assertEqual(len(result['fonti']),3)
+ def test_partial_source_retains_previous(self):
+  sources=json.loads((R/'dati/fonti-bandi.json').read_text())
+  previous={'fonte':'roma','titolo':'Avviso precedente','url':'https://www.comune.roma.it/web/it/avviso.page?contentId=1','stato':'da-verificare'}
+  fresh={'fonte':'lazio','titolo':'Avviso nuovo','url':'https://www.regione.lazio.it/documenti/2','stato':'da-verificare'}
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);(root/'dati').mkdir();p=root/'dati/bandi.json'
+   p.write_text(json.dumps({'segnalazioni':[previous],'archivio':[]}))
+   (root/'dati/fonti-bandi.json').write_text(json.dumps(sources))
+   with patch.object(m,'ROOT',root),patch.object(m,'get_source',side_effect=['ok',m.SourceUnavailable('robots'), 'ok']),patch.object(m,'extract',side_effect=[[fresh],[]]),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+    self.assertEqual(m.main(),3)
+   result=json.loads(p.read_text())
+   self.assertEqual(result['segnalazioni'],[fresh,previous])
+   self.assertIn('consultazione manuale',result['fonti'][1]['stato'])
  def test_unexpected_error_is_not_source_warning(self):
   with patch.object(m,'get_source',side_effect=RuntimeError('errore interno')):
    with self.assertRaisesRegex(RuntimeError,'errore interno'):
