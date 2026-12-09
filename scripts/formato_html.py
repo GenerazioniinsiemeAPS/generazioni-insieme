@@ -52,7 +52,7 @@ def format_html(soup):
 
 
 def serialize_html(soup):
-    """Compatibilità con i file esistenti fino alla migrazione coordinata."""
-    if os.environ.get("GI_HTML_FORMAT") == "1":
+    """Formato strutturale predefinito; 0 solo per diagnosi."""
+    if os.environ.get("GI_HTML_FORMAT", "1") != "0":
         return format_html(soup)
     return str(soup)
