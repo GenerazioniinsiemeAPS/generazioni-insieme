@@ -21,6 +21,26 @@ jobs:
         run: python scripts/test-formato-html.py
       - name: Simulazione migrazione HTML (sola lettura)
         run: python scripts/migra-formato-html.py && git diff --exit-code
+      - name: Candidato migrazione HTML (solo runner, nessun commit)
+        if: github.head_ref == 'manutenzione/r91-codice-sorgente'
+        env:
+          GI_HTML_FORMAT: '1'
+        run: |
+          python scripts/migra-formato-html.py --applica
+          python scripts/genera-pagine.py
+          python scripts/configura-seo.py
+          python scripts/genera-rassegna.py --verifica
+          python scripts/migra-formato-html.py
+          git diff --name-only
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for p in sorted(Path('.').glob('*.html')):
+              data = base64.b64encode(p.read_bytes()).decode('ascii')
+              for i in range(0, len(data), 4000):
+                  print(f'GI_HTML_CANDIDATE {p.name} {i//4000} {data[i:i+4000]}')
+          PY
+          git restore -- '*.html'
       - run: python scripts/genera-pagine.py && python scripts/configura-seo.py && git diff --exit-code
       - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py && python scripts/verifica-sicurezza.py
       - run: python scripts/test-rassegna.py && python scripts/genera-rassegna.py --verifica
