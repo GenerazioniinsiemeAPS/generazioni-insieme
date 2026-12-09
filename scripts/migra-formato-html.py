@@ -1,4 +1,5 @@
 """Migrazione esplicita delle pagine HTML, con controlli prima della scrittura."""
+
 import argparse
 from pathlib import Path
 
@@ -13,18 +14,25 @@ def fingerprint(node):
     children = list(node.children)
     tags = [child for child in children if isinstance(child, Tag)]
     safe = (
-        node.name in STRUCTURAL and bool(tags)
+        node.name in STRUCTURAL
+        and bool(tags)
         and all(child.name in BLOCK for child in tags)
-        and all(isinstance(child, Tag) or
-                (type(child) is NavigableString and not str(child).strip())
-                for child in children)
+        and all(
+            isinstance(child, Tag) or (type(child) is NavigableString and not str(child).strip())
+            for child in children
+        )
     )
     if node.name in PRESERVE:
         return (node.name, str(node))
-    return (node.name, node.attrs, tuple(
-        fingerprint(child) for child in children
-        if not (safe and type(child) is NavigableString and not str(child).strip())
-    ))
+    return (
+        node.name,
+        node.attrs,
+        tuple(
+            fingerprint(child)
+            for child in children
+            if not (safe and type(child) is NavigableString and not str(child).strip())
+        ),
+    )
 
 
 def main():

@@ -1,4 +1,5 @@
 """Prove mirate della serializzazione prima della migrazione delle pagine."""
+
 import os
 import unittest
 from unittest.mock import patch
@@ -24,9 +25,9 @@ class TestFormatoHTML(unittest.TestCase):
             self.assertEqual(str(soup.select_one(selector)), str(result.select_one(selector)))
 
     def test_formato_predefinito(self):
-        soup = BeautifulSoup('<html><body><main><p>Test</p></main></body></html>', 'html.parser')
+        soup = BeautifulSoup("<html><body><main><p>Test</p></main></body></html>", "html.parser")
         with patch.dict(os.environ):
-            os.environ.pop('GI_HTML_FORMAT', None)
+            os.environ.pop("GI_HTML_FORMAT", None)
             self.assertEqual(format_html(soup), serialize_html(soup))
 
     def test_modalita_compatibile(self):

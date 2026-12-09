@@ -1,18 +1,50 @@
 """Serializzazione HTML condivisa; migrazione della formattazione in due fasi."""
+
 import os
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 
 # Non separare i contenuti misti (testo e tag inline): gli spazi sono significativi.
-STRUCTURAL = frozenset({
-    "html", "head", "body", "main", "header", "footer", "section",
-    "article", "div", "nav", "ul", "ol", "dl",
-})
-BLOCK = STRUCTURAL | frozenset({
-    "meta", "title", "link", "h1", "h2", "h3", "h4", "h5", "h6",
-    "p", "li", "dt", "dd", "form", "figure", "hr", "script", "style",
-})
+STRUCTURAL = frozenset(
+    {
+        "html",
+        "head",
+        "body",
+        "main",
+        "header",
+        "footer",
+        "section",
+        "article",
+        "div",
+        "nav",
+        "ul",
+        "ol",
+        "dl",
+    }
+)
+BLOCK = STRUCTURAL | frozenset(
+    {
+        "meta",
+        "title",
+        "link",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "p",
+        "li",
+        "dt",
+        "dd",
+        "form",
+        "figure",
+        "hr",
+        "script",
+        "style",
+    }
+)
 PRESERVE = frozenset({"pre", "textarea", "script", "style", "code", "svg", "math", "template"})
 
 
