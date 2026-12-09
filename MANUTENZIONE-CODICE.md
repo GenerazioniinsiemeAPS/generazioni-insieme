@@ -20,3 +20,7 @@ Nessun merge o deployment autorizzato.
 ## R91.8.6 — Formato strutturale predefinito
 
 Le 26 pagine del candidato del collaudo 65 sono consolidate insieme ai generatori. Il controllo CI esegue la migrazione nel runner e richiede un diff vuoto. GI_HTML_FORMAT=0 è riservato alla diagnosi. Contenuti misti restano compatti. Collaudo integrale del commit ancora necessario.
+
+## R91.9 — CSS e JavaScript
+
+Candidato del collaudo 67: Prettier 3.6.2, due spazi, larghezza indicativa 100, punto e virgola. I tre JavaScript hanno superato il confronto AST Acorn 8.15.0. Il CSS principale ha segnalato differenze: la revisione lessicale ha riscontrato normalizzazione di decimali, virgolette, selettore type=file e terminatori. Non costituisce prova di equivalenza grafica; il collaudo sui file consolidati resta necessario. La procedura temporanea è rimossa, senza nuove dipendenze runtime.
