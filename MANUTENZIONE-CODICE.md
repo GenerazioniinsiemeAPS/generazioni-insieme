@@ -1,26 +1,48 @@
-# R91.4 — Formattazione condivisa dei generatori HTML
+# Manutenzione del codice — R91
 
-Prima fase, ramo isolato. I quattro generatori usano scripts/formato_html.py.
-La serializzazione preesistente rimane quella predefinita per non cambiare
-le pagine prima della migrazione coordinata. GI_HTML_FORMAT=1 abilita
-la formattazione sperimentale, con indentazione di due spazi, soltanto per
-contenitori strutturali senza testo misto; non usare in produzione in questa fase.
-Il formato non promette una riga per ogni tag inline: preservare spazi
-significativi e contenuti preformattati è prioritario.
+## Standard in vigore sul ramo di manutenzione
 
-Prove: python scripts/test-formato-html.py (incluso nel workflow qualità).
-Prima di attivare il formato predefinito: migrare tutte le pagine insieme,
-verificare idempotenza dei generatori, testo e struttura, test browser,
-accessibilità, confronto visivo e budget risorse. Non modificare la SEO,
-le regole di sicurezza o il contenuto editoriale per la sola formattazione.
-Lo script storico di integrazione menu non va eseguito per la migrazione:
+- UTF-8; indentazione di due spazi per HTML, CSS e JavaScript, quattro per Python.
+- Larghezza indicativa 100 caratteri, senza spezzare contenuti significativi.
+- Conservare comportamento, contenuti editoriali, SEO e regole di sicurezza.
+- Nessun merge sul ramo di produzione senza autorizzazione esplicita.
+
+## HTML — R91.8
+
+Le 26 pagine sono consolidate con il serializzatore condiviso
+scripts/formato_html.py. Il formato strutturale è predefinito.
+GI_HTML_FORMAT=0 è riservato alla diagnosi. Contenuti misti e preformattati
+restano compatti ove necessario.
+Il controllo CI esegue la migrazione sul runner e richiede un diff vuoto.
+Il collaudo 66 ha avuto esito positivo.
+Non eseguire lo script storico integra-menu-risorse.py per la migrazione:
 contiene riferimenti redazionali precedenti alla separazione 1.0.1.
-Nessun merge o deployment autorizzato.
 
-## R91.8.6 — Formato strutturale predefinito
+## CSS e JavaScript — R91.9
 
-Le 26 pagine del candidato del collaudo 65 sono consolidate insieme ai generatori. Il controllo CI esegue la migrazione nel runner e richiede un diff vuoto. GI_HTML_FORMAT=0 è riservato alla diagnosi. Contenuti misti restano compatti. Collaudo integrale del commit ancora necessario.
+Cinque file consolidati con Prettier 3.6.2: due spazi, larghezza 100,
+punto e virgola. I tre JavaScript hanno superato il confronto AST
+Acorn 8.15.0. La revisione lessicale del CSS principale ha riscontrato
+normalizzazioni di decimali, virgolette, selettori e terminatori.
+Collaudo automatico 68 positivo; non equivale a confronto visivo
+manuale completo.
 
-## R91.9 — CSS e JavaScript
+## Python — R91.10
 
-Candidato del collaudo 67: Prettier 3.6.2, due spazi, larghezza indicativa 100, punto e virgola. I tre JavaScript hanno superato il confronto AST Acorn 8.15.0. Il CSS principale ha segnalato differenze: la revisione lessicale ha riscontrato normalizzazione di decimali, virgolette, selettore type=file e terminatori. Non costituisce prova di equivalenza grafica; il collaudo sui file consolidati resta necessario. La procedura temporanea è rimossa, senza nuove dipendenze runtime.
+23 sorgenti formattati con Black 25.11.0, quattro spazi, larghezza 100
+e target Python 3.12. Il candidato del collaudo 69 ha superato confronto
+AST, compilazione e idempotenza. Il consolidamento è avvenuto in
+Codespaces, commit cd337ea, con Black e git diff --check positivi.
+Collaudo automatico 70 e verifica fonti 63 positivi.
+Per controllare il formato, in un ambiente con Black 25.11.0:
+`python -m black --check --line-length 100 --target-version py312 scripts/`.
+La procedura temporanea che stampava i candidati nei log è rimossa;
+restano i test funzionali e di compilazione.
+Nessuna nuova dipendenza operativa del sito.
+Codespaces arrestato; l'archiviazione permane fino all'eliminazione.
+
+## Controlli residui
+
+Configurazioni JSON, YAML e XML; revisione commenti funzionali;
+manuale definitivo; collaudo generale sul candidato finale.
+Nessuna nuova pubblicazione autorizzata.
