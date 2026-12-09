@@ -4,6 +4,7 @@ import json, html, re
 from pathlib import Path
 from urllib.parse import urlsplit, quote
 from bs4 import BeautifulSoup
+from formato_html import serialize_html
 ROOT=Path(__file__).resolve().parents[1]
 def read(n):return json.loads((ROOT/'dati'/n).read_text())
 def e(v):return html.escape(str(v),quote=True)
@@ -12,7 +13,7 @@ def official(url,hosts):
  if u.scheme!='https' or u.hostname not in hosts or u.username or u.password:raise ValueError('URL non istituzionale: '+url)
  return e(url)
 def render(name,body):
- p=ROOT/name;s=BeautifulSoup(p.read_text(),'html.parser');m=s.select_one('#contenuti-generati');m.clear();m.append(BeautifulSoup(body,'html.parser'));p.write_text(str(s))
+ p=ROOT/name;s=BeautifulSoup(p.read_text(),'html.parser');m=s.select_one('#contenuti-generati');m.clear();m.append(BeautifulSoup(body,'html.parser'));p.write_text(serialize_html(s))
 def hero(k,t,d):return f'<div class="page-hero sage"><div class="wrap"><p class="eyebrow">{e(k)}</p><h1>{e(t)}</h1><p class="lead">{e(d)}</p></div></div>'
 def main():
  sources={x['id']:x for x in read('fonti-bandi.json')};data=read('bandi.json');sites=read('sedi.json');ids=set();cards=[]

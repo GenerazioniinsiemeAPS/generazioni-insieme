@@ -4,6 +4,7 @@ import argparse, datetime, json
 from pathlib import Path
 from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
+from formato_html import serialize_html
 ROOT=Path(__file__).resolve().parents[1]
 FONTI={"Forum Terzo Settore":{"www.forumterzosettore.it"},"Cantiere Terzo Settore":{"www.cantiereterzosettore.it"},"CSVnet":{"csvnet.it","www.csvnet.it"}}
 MESI="gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
@@ -41,7 +42,7 @@ def render(page,data):
   meta=tag("p",**{"class":"news-meta"});meta.append(n["fonte"]+" · ");meta.append(tag("time",label(n["data"]),datetime=n["data"]));link.append(meta)
   link.append(tag("h3",n["titolo"]));link.append(tag("p",n["sintesi"]));link.append(tag("span","Leggi la notizia originale (nuova scheda)",**{"class":"news-read"}));card.append(link);track.append(card)
  date["datetime"]=data["selezione"];date.string=label(data["selezione"]);counter.string=f"1 di {len(rows)}"
- return str(soup)
+ return serialize_html(soup)
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--verifica",action="store_true");a=p.parse_args()
  f=ROOT/"index.html";original=f.read_text(encoding="utf-8")
