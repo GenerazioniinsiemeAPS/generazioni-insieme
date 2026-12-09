@@ -13,10 +13,12 @@ def read(n):
     return json.loads((ROOT / "dati" / n).read_text())
 
 
+# Esegue l'escape dei dati prima di inserirli nel markup.
 def e(v):
     return html.escape(str(v), quote=True)
 
 
+# Ammette solo URL HTTPS con host autorizzato e senza credenziali.
 def official(url, hosts):
     u = urlsplit(url)
     if u.scheme != "https" or u.hostname not in hosts or u.username or u.password:
@@ -24,6 +26,7 @@ def official(url, hosts):
     return e(url)
 
 
+# Sostituisce la sola area generata, conservando il resto della pagina.
 def render(name, body):
     p = ROOT / name
     s = BeautifulSoup(p.read_text(), "html.parser")

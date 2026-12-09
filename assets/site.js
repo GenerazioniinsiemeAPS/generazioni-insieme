@@ -38,6 +38,7 @@ if (menu && nav) {
 document
   .querySelectorAll("#year")
   .forEach((el) => (el.textContent = String(new Date().getFullYear())));
+// Sincronizza lo stato accessibile dei pulsanti con le opzioni di leggibilità.
 for (const b of document.querySelectorAll("[data-accessibility]")) {
   b.addEventListener("click", () => {
     const type = b.dataset.accessibility,
@@ -52,6 +53,7 @@ document.querySelectorAll("[data-choice]").forEach((a) =>
     if (interest) interest.value = a.dataset.choice;
   }),
 );
+// Prepara un messaggio nel programma di posta; non effettua invii dal sito.
 const form = document.getElementById("participation-form");
 if (form) {
   form.addEventListener("submit", (e) => {
@@ -184,6 +186,7 @@ document.querySelectorAll(".nav-group").forEach((group) => {
     timer = null,
     overrideReading = false;
   const interval = 8000;
+  // Sospende lo scorrimento durante la lettura, l'interazione o a pagina nascosta.
   function blocked() {
     return paused || (!overrideReading && (hover || focus)) || interacting || document.hidden;
   }
