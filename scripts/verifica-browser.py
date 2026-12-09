@@ -1,153 +1,382 @@
 #!/usr/bin/env python3
 from pathlib import Path
 from functools import partial
-from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
-from playwright.sync_api import sync_playwright,expect
-import os,sys
-ROOT=Path(__file__).resolve().parents[1]
-ENGINE=os.environ.get('GI_BROWSER','chromium')
-if ENGINE not in ('chromium','firefox','webkit'):raise ValueError('Browser non ammesso')
+from playwright.sync_api import sync_playwright, expect
+import os, sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = os.environ.get("GI_BROWSER", "chromium")
+if ENGINE not in ("chromium", "firefox", "webkit"):
+    raise ValueError("Browser non ammesso")
+
+
 class Quiet(SimpleHTTPRequestHandler):
- def log_message(self,*a):pass
-server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)));Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}';errors=[];count=0
+    def log_message(self, *a):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+origin = f"http://127.0.0.1:{server.server_port}"
+errors = []
+count = 0
 try:
- with sync_playwright() as pw:
-  options={'executable_path':os.environ.get('CHROMIUM_PATH') or None,'args':['--no-sandbox']} if ENGINE=='chromium' else {};browser=getattr(pw,ENGINE).launch(**options);ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce');page=ctx.new_page()
-  page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:errors.append('Richiesta esterna: '+r.url) if not r.url.startswith(origin+'/') and not r.url.startswith('data:') else None)
-  ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') or r.request.url.startswith('data:') else r.abort())
-  page.on('response',lambda r:errors.append(f'Risorsa {r.status}: {r.url}') if r.status>=400 else None)
-  for w in (1440,768,390,320):
-   page.set_viewport_size({'width':w,'height':900})
-   for p in sorted(ROOT.glob('*.html')):
-    page.goto(origin+'/'+p.name,wait_until='load');count+=1
-    if page.evaluate('document.documentElement.scrollWidth>innerWidth+1'):
-     details=page.evaluate("""() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+    with sync_playwright() as pw:
+        options = (
+            {"executable_path": os.environ.get("CHROMIUM_PATH") or None, "args": ["--no-sandbox"]}
+            if ENGINE == "chromium"
+            else {}
+        )
+        browser = getattr(pw, ENGINE).launch(**options)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on(
+            "request",
+            lambda r: (
+                errors.append("Richiesta esterna: " + r.url)
+                if not r.url.startswith(origin + "/") and not r.url.startswith("data:")
+                else None
+            ),
+        )
+        ctx.route(
+            "**/*",
+            lambda r: (
+                r.continue_()
+                if r.request.url.startswith(origin + "/") or r.request.url.startswith("data:")
+                else r.abort()
+            ),
+        )
+        page.on(
+            "response",
+            lambda r: errors.append(f"Risorsa {r.status}: {r.url}") if r.status >= 400 else None,
+        )
+        for w in (1440, 768, 390, 320):
+            page.set_viewport_size({"width": w, "height": 900})
+            for p in sorted(ROOT.glob("*.html")):
+                page.goto(origin + "/" + p.name, wait_until="load")
+                count += 1
+                if page.evaluate("document.documentElement.scrollWidth>innerWidth+1"):
+                    details = page.evaluate(
+                        """() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
        elements:[...document.querySelectorAll('main *,header *,footer *')].map(e=>({e,r:e.getBoundingClientRect()}))
        .filter(({e,r})=>r.width>0&&r.right>innerWidth+1&&!e.closest('.budget'))
-       .slice(0,12).map(({e,r})=>({tag:e.tagName,cls:String(e.className),right:Math.round(r.right),width:Math.round(r.width)}))})""")
-     errors.append(f'{p.name} {w}: overflow {details}')
-    if ENGINE=='chromium' and w in (1440,390) and p.name in ('index.html','bandi.html','sedi.html','privacy.html','scrivici.html','archivio.html','sala-stampa.html','modulistica.html','cerca.html','link-utili.html','nel-mondo.html','redazione.html','contatti.html','trasparenza.html'):
-     out=Path(os.environ.get('GI_SCREENSHOTS',str(ROOT/'.anteprime')));out.mkdir(exist_ok=True);page.screenshot(path=str(out/f'{p.stem}-{w}.png'),full_page=True,animations='disabled')
-  page.set_viewport_size({'width':390,'height':844});page.goto(origin+'/bandi.html');expect(page.locator('#roma-consultazione a')).to_have_count(3);page.keyboard.press('Tab');expect(page.locator('.skip')).to_be_focused();page.keyboard.press('Enter');assert page.evaluate('location.hash')=='#contenuto';m=page.locator('.menu');expect(m).to_have_text('Menu');expect(m).to_have_accessible_name('Apri menu');m.focus();page.keyboard.press('Enter');expect(m).to_have_attribute('aria-expanded','true');page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false');expect(m).to_be_focused();page.goto(origin+'/sedi.html');expect(page.locator('#sede-roma')).to_be_visible();page.goto(origin+'/scrivici.html');expect(page.locator('button[type=submit]')).to_be_enabled();assert page.locator('form [name]').count()==0
+       .slice(0,12).map(({e,r})=>({tag:e.tagName,cls:String(e.className),right:Math.round(r.right),width:Math.round(r.width)}))})"""
+                    )
+                    errors.append(f"{p.name} {w}: overflow {details}")
+                if (
+                    ENGINE == "chromium"
+                    and w in (1440, 390)
+                    and p.name
+                    in (
+                        "index.html",
+                        "bandi.html",
+                        "sedi.html",
+                        "privacy.html",
+                        "scrivici.html",
+                        "archivio.html",
+                        "sala-stampa.html",
+                        "modulistica.html",
+                        "cerca.html",
+                        "link-utili.html",
+                        "nel-mondo.html",
+                        "redazione.html",
+                        "contatti.html",
+                        "trasparenza.html",
+                    )
+                ):
+                    out = Path(os.environ.get("GI_SCREENSHOTS", str(ROOT / ".anteprime")))
+                    out.mkdir(exist_ok=True)
+                    page.screenshot(
+                        path=str(out / f"{p.stem}-{w}.png"), full_page=True, animations="disabled"
+                    )
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(origin + "/bandi.html")
+        expect(page.locator("#roma-consultazione a")).to_have_count(3)
+        page.keyboard.press("Tab")
+        expect(page.locator(".skip")).to_be_focused()
+        page.keyboard.press("Enter")
+        assert page.evaluate("location.hash") == "#contenuto"
+        m = page.locator(".menu")
+        expect(m).to_have_text("Menu")
+        expect(m).to_have_accessible_name("Apri menu")
+        m.focus()
+        page.keyboard.press("Enter")
+        expect(m).to_have_attribute("aria-expanded", "true")
+        page.keyboard.press("Escape")
+        expect(m).to_have_attribute("aria-expanded", "false")
+        expect(m).to_be_focused()
+        page.goto(origin + "/sedi.html")
+        expect(page.locator("#sede-roma")).to_be_visible()
+        page.goto(origin + "/scrivici.html")
+        expect(page.locator("button[type=submit]")).to_be_enabled()
+        assert page.locator("form [name]").count() == 0
 
-  # Verifica dei comandi di leggibilità e navigazione nei menu.
-  page.goto(origin+'/index.html');m=page.locator('.menu');m.click()
-  # Menu mobile aperto nel flusso: niente sovrapposizione alla Home.
-  for width in (320,390,768):
-   page.set_viewport_size({'width':width,'height':844})
-   assert page.evaluate("""() => {
+        # Verifica dei comandi di leggibilità e navigazione nei menu.
+        page.goto(origin + "/index.html")
+        m = page.locator(".menu")
+        m.click()
+        # Menu mobile aperto nel flusso: niente sovrapposizione alla Home.
+        for width in (320, 390, 768):
+            page.set_viewport_size({"width": width, "height": 844})
+            assert page.evaluate(
+                """() => {
     const nav=document.querySelector('.navlinks'), header=document.querySelector('header'), main=document.querySelector('main');
     return nav.classList.contains('open') && getComputedStyle(nav).position==='static' &&
      nav.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom+1 &&
      header.getBoundingClientRect().bottom<=main.getBoundingClientRect().top+1 &&
      document.documentElement.scrollWidth<=innerWidth+1;
-   }""")
-  page.set_viewport_size({'width':390,'height':844})
-  trigger=page.locator('.nav-trigger').filter(has_text='Risorse');trigger.focus();trigger.press('ArrowDown')
-  expect(trigger).to_have_attribute('aria-expanded','true')
-  expect(page.locator('.nav-group.open .nav-submenu a').first).to_be_focused()
-  page.keyboard.press('Escape');expect(trigger).to_have_attribute('aria-expanded','false');expect(trigger).to_be_focused()
-  page.keyboard.press('Escape');expect(m).to_have_attribute('aria-expanded','false')
-  for control,cls in [('text','large-text'),('contrast','high-contrast')]:
-   button=page.locator('[data-accessibility="'+control+'"]');button.click()
-   expect(button).to_have_attribute('aria-pressed','true');assert page.locator('body').evaluate('(el,cls)=>el.classList.contains(cls)',cls)
-   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-   button.click();expect(button).to_have_attribute('aria-pressed','false')
-  page.set_viewport_size({'width':1440,'height':900});expect(m).to_be_hidden()
-  page.set_viewport_size({'width':390,'height':844})
+   }"""
+            )
+        page.set_viewport_size({"width": 390, "height": 844})
+        trigger = page.locator(".nav-trigger").filter(has_text="Risorse")
+        trigger.focus()
+        trigger.press("ArrowDown")
+        expect(trigger).to_have_attribute("aria-expanded", "true")
+        expect(page.locator(".nav-group.open .nav-submenu a").first).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(trigger).to_have_attribute("aria-expanded", "false")
+        expect(trigger).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(m).to_have_attribute("aria-expanded", "false")
+        for control, cls in [("text", "large-text"), ("contrast", "high-contrast")]:
+            button = page.locator('[data-accessibility="' + control + '"]')
+            button.click()
+            expect(button).to_have_attribute("aria-pressed", "true")
+            assert page.locator("body").evaluate("(el,cls)=>el.classList.contains(cls)", cls)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            button.click()
+            expect(button).to_have_attribute("aria-pressed", "false")
+        page.set_viewport_size({"width": 1440, "height": 900})
+        expect(m).to_be_hidden()
+        page.set_viewport_size({"width": 390, "height": 844})
 
-  # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
-  page.goto(origin+'/cerca.html');page.locator('#ricerca').fill('statuto 2025');page.locator('#ricerca-tipo').select_option('documenti');page.locator('#ricerca-avvia').click()
-  expect(page.locator('#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible(timeout=15000)
-  page.locator('#ricerca').fill('patrocinio');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-stato')).not_to_have_text('Ricerca in corso…');expect(page.locator('#ricerca-risultati a[href^="format/"],#ricerca-risultati a[href="modulistica.html"],#ricerca-risultati a[href="redazione.html"]')).to_have_count(0)
-  page.locator('#ricerca-tipo').select_option('bandi');page.locator('#ricerca').fill('Comunità Solidali 2026');page.locator('#ricerca-avvia').click();expect(page.locator('#ricerca-risultati').get_by_text('Comunità Solidali 2026',exact=True)).to_be_visible()
-  page.locator('#ricerca').fill('inesistente-zz-890');page.locator('#ricerca').press('Enter');expect(page.locator('#ricerca-stato')).to_have_text('0 risultati')
-  page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_be_visible()
-  page.locator('#catalogo-cerca').fill('inesistente-zz');expect(page.locator('#catalogo-stato')).to_have_text('0 contenuti')
-  expect(page.locator('[data-catalogo="foto"] .catalog-empty')).to_be_visible()
-  expect(page.locator('[data-catalogo="documenti"] .catalog-empty')).to_be_visible()
-  # Foto di test solo in memoria, mai aggiunte all'archivio reale.
-  page.route('**/dati/catalogo-pubblico.json',lambda route:route.fulfill(json=[{'id':'test','tipo':'foto','titolo':'Album prova','descrizione':'Immagine di test','categoria':'Evento','anno':2026,'percorso':'assets/logo-web.webp'}]))
-  page.goto(origin+'/archivio.html');expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute('alt','Immagine di test');page.unroute('**/dati/catalogo-pubblico.json')
-  page.goto(origin+'/sala-stampa.html');expect(page.locator('[data-catalogo="notizie"] a[href="intervista.html"]')).to_be_visible()
-  page.goto(origin+'/index.html')
-  track=page.locator('#news-track');toggle=page.locator('#news-toggle');position=page.locator('#news-position')
-  import json
-  count_news=len(json.loads((ROOT/'dati/rassegna-approvata.json').read_text())['notizie'])
-  expect(track.locator('.news-card')).to_have_count(count_news)
-  assert track.locator('a[href^="https://"][target="_blank"]').count()==count_news
-  expect(toggle).to_have_text('Riprendi scorrimento')
-  page.locator('#news-next').click();expect(position).to_have_text(f'2 di {count_news}')
-  assert track.evaluate('el=>el.scrollLeft>0')
-  page.locator('#news-prev').click();expect(position).to_have_text(f'1 di {count_news}')
-  page.clock.install()
-  toggle.click();expect(toggle).to_have_text('Pausa scorrimento')
-  page.clock.run_for(8200);expect(position).to_have_text(f'2 di {count_news}')
-  toggle.click();expect(toggle).to_have_text('Riprendi scorrimento')
-  page.clock.run_for(8200);expect(position).to_have_text(f'2 di {count_news}')
-  page.locator('#news-prev').click();expect(position).to_have_text(f'1 di {count_news}')
-  page.goto(origin+'/sala-stampa.html');expect(page.locator('a[href="index.html#rassegna-terzo-settore"]')).to_be_visible()
-  page.goto(origin+'/index.html');expect(page.locator('#home-mappa')).to_have_attribute('href','nel-mondo.html');page.locator('#home-mappa').click();expect(page).to_have_url(origin+'/nel-mondo.html')
-  expect(page.locator('#mappa-mondiale-esterna')).to_have_attribute('href','https://www.openstreetmap.org/#map=2/20/0')
-  page.goto(origin+'/contatti.html');expect(page.locator('#contatti-mappa')).to_have_attribute('href','nel-mondo.html')
-  expect(page.locator('.contact-map a')).to_be_visible()
-  assert page.locator('.contact-map').bounding_box()['height']<250, 'Riquadro contatti troppo alto'
-  page.goto(origin+'/nel-mondo.html');expect(page.locator('h1.world-title')).to_have_text('Generazioni Insieme nel mondo')
-  page.goto(origin+'/nel-mondo.html');expect(page.locator('#mappa-sedi').get_by_role('heading',name='Roma — Italia')).to_be_visible();expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_be_visible()
-  marker=page.get_by_role('button',name='Vai alla scheda di Roma (posizione indicativa) — da validare');expect(marker).to_be_visible();marker.click();expect(page.locator('#mappa-sede-roma')).to_be_focused()
-  page.locator('#mappa-filtro').fill('inesistente-zz');expect(page.locator('#mappa-stato')).to_have_text('0 sedi nell’elenco · 0 città sulla mappa');expect(marker).to_have_count(0)
-  page.locator('#mappa-filtro').fill('Italia');expect(marker).to_be_visible();expect(page.locator('.world-marker-pending')).to_have_count(1)
-  # Sede fittizia esclusivamente in memoria: verifica indicatore rosso e filtro.
-  import json
-  sedi_fixture=json.loads((ROOT/'dati/sedi.json').read_text())
-  coords_fixture=json.loads((ROOT/'dati/coordinate-sedi.json').read_text())
-  sedi_fixture.append({'id':'test-aperta','citta':'Citta prova','paese':'Paese prova','indirizzo':'Indirizzo prova','tipo':'Sede territoriale','stato':'aperta'})
-  coords_fixture['test-aperta']={'lat':12.34,'lon':-45.67,'precisione':'citta'}
-  page.route('**/dati/sedi.json',lambda r:r.fulfill(json=sedi_fixture))
-  page.route('**/dati/coordinate-sedi.json',lambda r:r.fulfill(json=coords_fixture))
-  page.goto(origin+'/nel-mondo.html')
-  opened=page.get_by_role('button',name='Vai alla scheda di Citta prova (posizione indicativa) — sede aperta')
-  expect(opened).to_be_visible()
-  assert opened.evaluate("el=>getComputedStyle(el,'::before').backgroundColor")=='rgb(199, 25, 38)'
-  opened.click();expect(page.locator('#mappa-sede-test-aperta')).to_be_focused()
-  page.locator('#mappa-filtro').fill('Paese prova');expect(opened).to_be_visible();expect(page.locator('.world-marker-pending')).to_have_count(0)
-  page.unroute('**/dati/sedi.json');page.unroute('**/dati/coordinate-sedi.json')
-  # Collegamento istituzionale RUNTS in entrambe le pagine, senza richieste esterne.
-  for name in ('link-utili.html','trasparenza.html'):
-   page.goto(origin+'/'+name)
-   runts=page.locator('#runts-ufficiale')
-   expect(runts).to_be_visible()
-   expect(runts).to_have_attribute('href','https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti')
-   expect(runts).to_have_accessible_name('Consulta il registro RUNTS')
-   if name=='trasparenza.html':
-    for value in ('96626670580','154761','G08480 del 3 luglio 2025','7 luglio 2025'):
-     expect(page.locator('main').get_by_text(value,exact=True)).to_be_visible()
-    expect(page.locator('main .notice')).to_contain_text('Iscrizione riscontrata nella scheda ufficiale RUNTS')
-    expect(page.locator('.transparency-grid > .card')).to_have_count(4)
-    expect(page.locator('.runts-details dt')).to_have_count(6)
-    for width in (320,390,768,1440):
-     page.set_viewport_size({'width':width,'height':900})
-     assert page.evaluate("""() => {
+        # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
+        page.goto(origin + "/cerca.html")
+        page.locator("#ricerca").fill("statuto 2025")
+        page.locator("#ricerca-tipo").select_option("documenti")
+        page.locator("#ricerca-avvia").click()
+        expect(
+            page.locator(
+                '#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]'
+            )
+        ).to_be_visible(timeout=15000)
+        page.locator("#ricerca").fill("patrocinio")
+        page.locator("#ricerca-avvia").click()
+        expect(page.locator("#ricerca-stato")).not_to_have_text("Ricerca in corso…")
+        expect(
+            page.locator(
+                '#ricerca-risultati a[href^="format/"],#ricerca-risultati a[href="modulistica.html"],#ricerca-risultati a[href="redazione.html"]'
+            )
+        ).to_have_count(0)
+        page.locator("#ricerca-tipo").select_option("bandi")
+        page.locator("#ricerca").fill("Comunità Solidali 2026")
+        page.locator("#ricerca-avvia").click()
+        expect(
+            page.locator("#ricerca-risultati").get_by_text("Comunità Solidali 2026", exact=True)
+        ).to_be_visible()
+        page.locator("#ricerca").fill("inesistente-zz-890")
+        page.locator("#ricerca").press("Enter")
+        expect(page.locator("#ricerca-stato")).to_have_text("0 risultati")
+        page.goto(origin + "/archivio.html")
+        expect(
+            page.locator(
+                '[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]'
+            )
+        ).to_be_visible()
+        page.locator("#catalogo-cerca").fill("inesistente-zz")
+        expect(page.locator("#catalogo-stato")).to_have_text("0 contenuti")
+        expect(page.locator('[data-catalogo="foto"] .catalog-empty')).to_be_visible()
+        expect(page.locator('[data-catalogo="documenti"] .catalog-empty')).to_be_visible()
+        # Foto di test solo in memoria, mai aggiunte all'archivio reale.
+        page.route(
+            "**/dati/catalogo-pubblico.json",
+            lambda route: route.fulfill(
+                json=[
+                    {
+                        "id": "test",
+                        "tipo": "foto",
+                        "titolo": "Album prova",
+                        "descrizione": "Immagine di test",
+                        "categoria": "Evento",
+                        "anno": 2026,
+                        "percorso": "assets/logo-web.webp",
+                    }
+                ]
+            ),
+        )
+        page.goto(origin + "/archivio.html")
+        expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute(
+            "alt", "Immagine di test"
+        )
+        page.unroute("**/dati/catalogo-pubblico.json")
+        page.goto(origin + "/sala-stampa.html")
+        expect(page.locator('[data-catalogo="notizie"] a[href="intervista.html"]')).to_be_visible()
+        page.goto(origin + "/index.html")
+        track = page.locator("#news-track")
+        toggle = page.locator("#news-toggle")
+        position = page.locator("#news-position")
+        import json
+
+        count_news = len(json.loads((ROOT / "dati/rassegna-approvata.json").read_text())["notizie"])
+        expect(track.locator(".news-card")).to_have_count(count_news)
+        assert track.locator('a[href^="https://"][target="_blank"]').count() == count_news
+        expect(toggle).to_have_text("Riprendi scorrimento")
+        page.locator("#news-next").click()
+        expect(position).to_have_text(f"2 di {count_news}")
+        assert track.evaluate("el=>el.scrollLeft>0")
+        page.locator("#news-prev").click()
+        expect(position).to_have_text(f"1 di {count_news}")
+        page.clock.install()
+        toggle.click()
+        expect(toggle).to_have_text("Pausa scorrimento")
+        page.clock.run_for(8200)
+        expect(position).to_have_text(f"2 di {count_news}")
+        toggle.click()
+        expect(toggle).to_have_text("Riprendi scorrimento")
+        page.clock.run_for(8200)
+        expect(position).to_have_text(f"2 di {count_news}")
+        page.locator("#news-prev").click()
+        expect(position).to_have_text(f"1 di {count_news}")
+        page.goto(origin + "/sala-stampa.html")
+        expect(page.locator('a[href="index.html#rassegna-terzo-settore"]')).to_be_visible()
+        page.goto(origin + "/index.html")
+        expect(page.locator("#home-mappa")).to_have_attribute("href", "nel-mondo.html")
+        page.locator("#home-mappa").click()
+        expect(page).to_have_url(origin + "/nel-mondo.html")
+        expect(page.locator("#mappa-mondiale-esterna")).to_have_attribute(
+            "href", "https://www.openstreetmap.org/#map=2/20/0"
+        )
+        page.goto(origin + "/contatti.html")
+        expect(page.locator("#contatti-mappa")).to_have_attribute("href", "nel-mondo.html")
+        expect(page.locator(".contact-map a")).to_be_visible()
+        assert (
+            page.locator(".contact-map").bounding_box()["height"] < 250
+        ), "Riquadro contatti troppo alto"
+        page.goto(origin + "/nel-mondo.html")
+        expect(page.locator("h1.world-title")).to_have_text("Generazioni Insieme nel mondo")
+        page.goto(origin + "/nel-mondo.html")
+        expect(
+            page.locator("#mappa-sedi").get_by_role("heading", name="Roma — Italia")
+        ).to_be_visible()
+        expect(
+            page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')
+        ).to_be_visible()
+        marker = page.get_by_role(
+            "button", name="Vai alla scheda di Roma (posizione indicativa) — da validare"
+        )
+        expect(marker).to_be_visible()
+        marker.click()
+        expect(page.locator("#mappa-sede-roma")).to_be_focused()
+        page.locator("#mappa-filtro").fill("inesistente-zz")
+        expect(page.locator("#mappa-stato")).to_have_text(
+            "0 sedi nell’elenco · 0 città sulla mappa"
+        )
+        expect(marker).to_have_count(0)
+        page.locator("#mappa-filtro").fill("Italia")
+        expect(marker).to_be_visible()
+        expect(page.locator(".world-marker-pending")).to_have_count(1)
+        # Sede fittizia esclusivamente in memoria: verifica indicatore rosso e filtro.
+        import json
+
+        sedi_fixture = json.loads((ROOT / "dati/sedi.json").read_text())
+        coords_fixture = json.loads((ROOT / "dati/coordinate-sedi.json").read_text())
+        sedi_fixture.append(
+            {
+                "id": "test-aperta",
+                "citta": "Citta prova",
+                "paese": "Paese prova",
+                "indirizzo": "Indirizzo prova",
+                "tipo": "Sede territoriale",
+                "stato": "aperta",
+            }
+        )
+        coords_fixture["test-aperta"] = {"lat": 12.34, "lon": -45.67, "precisione": "citta"}
+        page.route("**/dati/sedi.json", lambda r: r.fulfill(json=sedi_fixture))
+        page.route("**/dati/coordinate-sedi.json", lambda r: r.fulfill(json=coords_fixture))
+        page.goto(origin + "/nel-mondo.html")
+        opened = page.get_by_role(
+            "button", name="Vai alla scheda di Citta prova (posizione indicativa) — sede aperta"
+        )
+        expect(opened).to_be_visible()
+        assert (
+            opened.evaluate("el=>getComputedStyle(el,'::before').backgroundColor")
+            == "rgb(199, 25, 38)"
+        )
+        opened.click()
+        expect(page.locator("#mappa-sede-test-aperta")).to_be_focused()
+        page.locator("#mappa-filtro").fill("Paese prova")
+        expect(opened).to_be_visible()
+        expect(page.locator(".world-marker-pending")).to_have_count(0)
+        page.unroute("**/dati/sedi.json")
+        page.unroute("**/dati/coordinate-sedi.json")
+        # Collegamento istituzionale RUNTS in entrambe le pagine, senza richieste esterne.
+        for name in ("link-utili.html", "trasparenza.html"):
+            page.goto(origin + "/" + name)
+            runts = page.locator("#runts-ufficiale")
+            expect(runts).to_be_visible()
+            expect(runts).to_have_attribute(
+                "href", "https://servizi.lavoro.gov.it/runts/it-it/Ricerca-enti"
+            )
+            expect(runts).to_have_accessible_name("Consulta il registro RUNTS")
+            if name == "trasparenza.html":
+                for value in ("96626670580", "154761", "G08480 del 3 luglio 2025", "7 luglio 2025"):
+                    expect(page.locator("main").get_by_text(value, exact=True)).to_be_visible()
+                expect(page.locator("main .notice")).to_contain_text(
+                    "Iscrizione riscontrata nella scheda ufficiale RUNTS"
+                )
+                expect(page.locator(".transparency-grid > .card")).to_have_count(4)
+                expect(page.locator(".runts-details dt")).to_have_count(6)
+                for width in (320, 390, 768, 1440):
+                    page.set_viewport_size({"width": width, "height": 900})
+                    assert page.evaluate(
+                        """() => {
       const grid=document.querySelector('.transparency-grid'), cards=[...grid.children], lead=cards[0].getBoundingClientRect(), rest=cards.slice(1).map(x=>x.getBoundingClientRect());
       return Math.abs(lead.width-grid.getBoundingClientRect().width)<2 && rest.every(r=>r.top>=lead.bottom) &&
        (innerWidth<=850 || rest.every(r=>Math.abs(r.top-rest[0].top)<2)) &&
        getComputedStyle(cards[0].querySelector('h2')).overflowWrap==='normal' && document.documentElement.scrollWidth<=innerWidth+1;
-     }"""), f'Trasparenza: layout non conforme a {width}px'
-    page.set_viewport_size({'width':390,'height':844})
-  login_url='https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme'
-  for name in ('modulistica.html','redazione.html'):
-   page.goto(origin+'/'+name)
-   expect(page.locator('main h1')).to_have_text('Risorse istituzionali')
-   expect(page.locator('a[href="'+login_url+'"]')).to_have_count(0)
-   expect(page.locator('main form,main input,main textarea,main [contenteditable],a[download],a[href^="format/"]')).to_have_count(0)
-   assert page.locator('input[type="password"]').count()==0
-  assert page.request.get(origin+'/format/lettera-istituzionale.html').status==404
-  assert page.request.get(origin+'/format/lettera-istituzionale.rtf').status==404
-  page.goto(origin+'/index.html');assert page.locator('a[href="'+login_url+'"]').count()==0
-  photo=page.locator('.hero-visual img');expect(photo).to_be_visible();assert photo.evaluate('el=>el.complete&&el.naturalWidth>0')
-  print('Funzioni portale: ricerca, archivio, sala stampa, mappa e separazione redazionale superate')
-  nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});p=nojs.new_page();p.goto(origin+'/scrivici.html');expect(p.locator('button[type=submit]')).to_be_disabled();expect(p.locator('.navlinks a[href="archivio.html"]')).to_be_visible();expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1');nojs.close();browser.close()
-except Exception as e:errors.append(str(e))
-finally:server.shutdown();server.server_close()
-print(f'Browser: {ENGINE}; layout: {count}; errori: {len(errors)}');print('\n'.join(errors));sys.exit(bool(errors))
+     }"""
+                    ), f"Trasparenza: layout non conforme a {width}px"
+                page.set_viewport_size({"width": 390, "height": 844})
+        login_url = "https://github.com/login?return_to=%2FGenerazioniinsiemeAPS%2Fredazione-generazioni-insieme"
+        for name in ("modulistica.html", "redazione.html"):
+            page.goto(origin + "/" + name)
+            expect(page.locator("main h1")).to_have_text("Risorse istituzionali")
+            expect(page.locator('a[href="' + login_url + '"]')).to_have_count(0)
+            expect(
+                page.locator(
+                    'main form,main input,main textarea,main [contenteditable],a[download],a[href^="format/"]'
+                )
+            ).to_have_count(0)
+            assert page.locator('input[type="password"]').count() == 0
+        assert page.request.get(origin + "/format/lettera-istituzionale.html").status == 404
+        assert page.request.get(origin + "/format/lettera-istituzionale.rtf").status == 404
+        page.goto(origin + "/index.html")
+        assert page.locator('a[href="' + login_url + '"]').count() == 0
+        photo = page.locator(".hero-visual img")
+        expect(photo).to_be_visible()
+        assert photo.evaluate("el=>el.complete&&el.naturalWidth>0")
+        print(
+            "Funzioni portale: ricerca, archivio, sala stampa, mappa e separazione redazionale superate"
+        )
+        nojs = browser.new_context(
+            java_script_enabled=False, viewport={"width": 390, "height": 844}
+        )
+        p = nojs.new_page()
+        p.goto(origin + "/scrivici.html")
+        expect(p.locator("button[type=submit]")).to_be_disabled()
+        expect(p.locator('.navlinks a[href="archivio.html"]')).to_be_visible()
+        expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        nojs.close()
+        browser.close()
+except Exception as e:
+    errors.append(str(e))
+finally:
+    server.shutdown()
+    server.server_close()
+print(f"Browser: {ENGINE}; layout: {count}; errori: {len(errors)}")
+print("\n".join(errors))
+sys.exit(bool(errors))

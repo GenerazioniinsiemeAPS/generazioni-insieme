@@ -11,17 +11,27 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 class Collaudo(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "sito"
-        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(
-            ".git", ".anteprime", "__pycache__", ".venv", "node_modules"))
+        shutil.copytree(
+            ROOT,
+            self.root,
+            ignore=shutil.ignore_patterns(
+                ".git", ".anteprime", "__pycache__", ".venv", "node_modules"
+            ),
+        )
 
     def run_script(self, name, *args, success=True):
-        result = subprocess.run([sys.executable, str(self.root / "scripts" / name), *args],
-                                cwd=self.root, capture_output=True, text=True)
+        result = subprocess.run(
+            [sys.executable, str(self.root / "scripts" / name), *args],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -29,9 +39,16 @@ class Collaudo(unittest.TestCase):
         return result
 
     def sede_args(self):
-        return ["--id=collaudo-fittizio", "--citta=Localita <test>", "--paese=Test",
-                "--indirizzo=Indirizzo fittizio", "--email=collaudo@example.invalid",
-                "--telefono=+39000000000", "--lat=12.34", "--lon=-45.67"]
+        return [
+            "--id=collaudo-fittizio",
+            "--citta=Localita <test>",
+            "--paese=Test",
+            "--indirizzo=Indirizzo fittizio",
+            "--email=collaudo@example.invalid",
+            "--telefono=+39000000000",
+            "--lat=12.34",
+            "--lon=-45.67",
+        ]
 
     def test_sede_conferma_duplicati_generazione(self):
         data = self.root / "dati/sedi.json"
@@ -41,13 +58,13 @@ class Collaudo(unittest.TestCase):
         self.assertEqual(data.read_bytes(), original)
         self.run_script("aggiungi-sede.py", *args, "--conferma")
         after = data.read_bytes()
-        coords=self.root / "dati/coordinate-sedi.json"
-        self.assertEqual(json.loads(after)[-1]["stato"],"aperta")
-        self.assertEqual(json.loads(coords.read_text())["collaudo-fittizio"]["lat"],12.34)
-        coord_after=coords.read_bytes()
+        coords = self.root / "dati/coordinate-sedi.json"
+        self.assertEqual(json.loads(after)[-1]["stato"], "aperta")
+        self.assertEqual(json.loads(coords.read_text())["collaudo-fittizio"]["lat"], 12.34)
+        coord_after = coords.read_bytes()
         self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
         self.assertEqual(data.read_bytes(), after)
-        self.assertEqual(coords.read_bytes(),coord_after)
+        self.assertEqual(coords.read_bytes(), coord_after)
         self.run_script("genera-pagine.py")
         page = self.root / "sedi.html"
         rendered = page.read_bytes()
@@ -56,7 +73,9 @@ class Collaudo(unittest.TestCase):
         self.assertIsNotNone(card)
         self.assertEqual(card.h3.get_text(), "Localita <test>")
         self.assertIsNone(card.find("test"))
-        self.assertEqual(card.select_one('a[href^="mailto:"]')["href"], "mailto:collaudo@example.invalid")
+        self.assertEqual(
+            card.select_one('a[href^="mailto:"]')["href"], "mailto:collaudo@example.invalid"
+        )
         self.run_script("genera-pagine.py")
         self.assertEqual(page.read_bytes(), rendered)
         self.run_script("verifica-sito.py")
@@ -64,21 +83,31 @@ class Collaudo(unittest.TestCase):
     def test_sede_dati_non_validi(self):
         data = self.root / "dati/sedi.json"
         before = data.read_bytes()
-        coords=self.root / "dati/coordinate-sedi.json"
-        before_coords=coords.read_bytes()
-        for index, value in [(0, "--id=../test"), (1, "--citta= "),
-                             (4, "--email=errata"), (5, "--telefono=abc"), (6, "--lat=91"), (7, "--lon=nan")]:
+        coords = self.root / "dati/coordinate-sedi.json"
+        before_coords = coords.read_bytes()
+        for index, value in [
+            (0, "--id=../test"),
+            (1, "--citta= "),
+            (4, "--email=errata"),
+            (5, "--telefono=abc"),
+            (6, "--lat=91"),
+            (7, "--lon=nan"),
+        ]:
             with self.subTest(value=value):
                 args = self.sede_args()
                 args[index] = value
                 self.run_script("aggiungi-sede.py", *args, "--conferma", success=False)
                 self.assertEqual(data.read_bytes(), before)
-                self.assertEqual(coords.read_bytes(),before_coords)
+                self.assertEqual(coords.read_bytes(), before_coords)
 
     def test_seo_anteprima_produzione_e_ripristino(self):
         config = self.root / "dati/sito.json"
+
         def configure(domain, live):
-            config.write_text(json.dumps({"dominio":domain,"indicizzabile":live}), encoding="utf-8")
+            config.write_text(
+                json.dumps({"dominio": domain, "indicizzabile": live}), encoding="utf-8"
+            )
+
         configure("http://example.invalid", True)
         self.run_script("configura-seo.py", success=False)
         configure("https://example.invalid", True)
@@ -92,6 +121,7 @@ class Collaudo(unittest.TestCase):
 
     def test_seo_dominio_ufficiale_e_protezioni(self):
         import xml.etree.ElementTree as ET
+
         domain = "https://www.generazioniinsieme.org"
         config = self.root / "dati/sito.json"
         original = json.loads(config.read_text())
@@ -106,9 +136,11 @@ class Collaudo(unittest.TestCase):
             url = domain + "/" + ("" if page.name == "index.html" else page.name)
             expected.add(url)
             soup = BeautifulSoup(page.read_text(), "html.parser")
-            self.assertEqual([x.get("href") for x in soup.select('link[rel=canonical]')], [url])
-            self.assertEqual([x.get("content") for x in soup.select('meta[property="og:url"]')], [url])
-            self.assertEqual(soup.select_one('meta[name=robots]')["content"], "index,follow")
+            self.assertEqual([x.get("href") for x in soup.select("link[rel=canonical]")], [url])
+            self.assertEqual(
+                [x.get("content") for x in soup.select('meta[property="og:url"]')], [url]
+            )
+            self.assertEqual(soup.select_one("meta[name=robots]")["content"], "index,follow")
         locations = [x.text for x in ET.parse(self.root / "sitemap.xml").findall("{*}url/{*}loc")]
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))
@@ -117,6 +149,7 @@ class Collaudo(unittest.TestCase):
         self.run_script("configura-seo.py")
         self.run_script("verifica-sito.py")
         self.assertFalse((self.root / "sitemap.xml").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
