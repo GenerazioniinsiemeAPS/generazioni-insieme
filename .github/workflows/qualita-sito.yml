@@ -17,6 +17,31 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
+      - name: Candidato formato Python (solo runner)
+        if: github.head_ref == 'manutenzione/r91-codice-sorgente'
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/gi-python-format" black==25.11.0
+          PYTHONPATH="$RUNNER_TEMP/gi-python-format" python - <<'PY'
+          import ast
+          import base64
+          from pathlib import Path
+          import black
+
+          paths = sorted(Path('scripts').glob('*.py'))
+          assert len(paths) == 23
+          mode = black.Mode(line_length=100, target_versions={black.TargetVersion.PY312})
+          for path in paths:
+              before = path.read_text(encoding='utf-8')
+              after = black.format_str(before, mode=mode)
+              assert ast.dump(ast.parse(before, type_comments=True)) == ast.dump(ast.parse(after, type_comments=True)), path
+              assert black.format_str(after, mode=mode) == after, path
+              compile(after, str(path), 'exec')
+              print(f'GI_PY_LINES {path} {len(before.splitlines())} {len(after.splitlines())}')
+              data = base64.b64encode(after.encode('utf-8')).decode('ascii')
+              for i in range(0, len(data), 4000):
+                  print(f'GI_PY_CANDIDATE {path} {i//4000} {data[i:i+4000]}')
+          PY
+          git diff --exit-code
       - name: Verifica serializzatore HTML condiviso
         run: python scripts/test-formato-html.py
       - name: Simulazione migrazione HTML (sola lettura)
