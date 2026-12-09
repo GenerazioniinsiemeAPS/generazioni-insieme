@@ -58,6 +58,7 @@ def format_html(soup):
             return
         children = list(node.children)
         tags = [child for child in children if isinstance(child, Tag)]
+        # Modifica gli spazi soltanto fra figli strutturali compatibili.
         safe = (
             node.name in STRUCTURAL
             and bool(tags)
@@ -70,6 +71,7 @@ def format_html(soup):
         )
         for child in tags:
             visit(child, depth + 1)
+        # Ricostruisce la sola indentazione; i tag rimangono nello stesso ordine.
         if safe:
             for child in children:
                 if type(child) is NavigableString:

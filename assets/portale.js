@@ -1,6 +1,7 @@
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
+  // Ricerca senza distinzione di maiuscole e accenti.
   const normalize = (s) =>
     String(s ?? "")
       .normalize("NFD")
@@ -19,6 +20,7 @@
     if (!r.ok) throw Error("Risorsa non disponibile");
     return r.json();
   }
+  // Accetta solo percorsi relativi compatibili con il catalogo locale.
   function localPath(s) {
     return (
       typeof s === "string" &&
@@ -26,6 +28,7 @@
       !s.split("/").includes("..")
     );
   }
+  // Inserisce i dati come testo, non come markup HTML.
   function element(tag, text) {
     const n = document.createElement(tag);
     if (text) n.textContent = text;
@@ -69,6 +72,7 @@
     );
     return panel;
   }
+  // Filtra il catalogo per tipologia e aggiorna il conteggio dei risultati.
   const catalogBoxes = [...document.querySelectorAll("[data-catalogo]")];
   if (catalogBoxes.length)
     data("dati/catalogo-pubblico.json")
@@ -92,6 +96,7 @@
         render();
       })
       .catch(() => ($("catalogo-stato").textContent = "Catalogo non disponibile. Riprova."));
+  // Mantiene consultabile l’elenco anche quando mancano le coordinate.
   if ($("mappa-sedi"))
     Promise.all([data("dati/sedi.json"), data("dati/coordinate-sedi.json").catch(() => ({}))])
       .then(([rows, coords]) => {
@@ -119,6 +124,7 @@
               const p = element("p");
               p.append(l);
               a.append(p);
+              // Posiziona i marcatori soltanto con coordinate cittadine valide.
               const c = Object.hasOwn(coords, x.id) ? coords[x.id] : null;
               if (
                 c &&
@@ -213,6 +219,7 @@
           ...list,
         ];
       })());
+    // Ignora le risposte asincrone appartenenti a una ricerca precedente.
     let seq = 0;
     const search = async () => {
       const id = ++seq;

@@ -16,6 +16,7 @@ if live:
     u = urlsplit(d)
     if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment:
         raise ValueError("Dominio HTTPS non valido")
+# Rigenera i metadati per evitare duplicati e mantenere coerenti le URL.
 urls = []
 for p in sorted(R.glob("*.html")):
     s = BeautifulSoup(p.read_text(), "html.parser")
