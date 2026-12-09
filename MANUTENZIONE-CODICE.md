@@ -46,3 +46,11 @@ Codespaces arrestato; l'archiviazione permane fino all'eliminazione.
 Configurazioni JSON, YAML e XML; revisione commenti funzionali;
 manuale definitivo; collaudo generale sul candidato finale.
 Nessuna nuova pubblicazione autorizzata.
+
+## R91.11 — Configurazioni
+
+I dieci JSON risultano già indentati a due spazi e sintatticamente validi.
+I cinque workflow YAML sono già ordinati: lasciati invariati per preservare
+trigger, permessi, espressioni e blocchi shell. La sitemap XML usa ora due
+spazi, anche nel generatore SEO. URL, ordine e namespace invariati.
+La verifica automatica di rigenerazione resta attiva; collaudo da completare.

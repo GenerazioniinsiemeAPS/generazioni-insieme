@@ -35,6 +35,8 @@ if live:
     root = ET.Element("{" + ns + "}urlset")
     for u in urls:
         ET.SubElement(ET.SubElement(root, "{" + ns + "}url"), "{" + ns + "}loc").text = u
+    # Mantiene la sitemap leggibile e riproducibile dopo ogni generazione.
+    ET.indent(root, space="  ")
     ET.ElementTree(root).write(R / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (R / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: " + d + "/sitemap.xml\n")
 else:
