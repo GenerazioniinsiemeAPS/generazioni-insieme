@@ -69,3 +69,19 @@ Indice statico validato contro la lista autorizzata, cinque richieste JSON previ
 
 ## R93.1.4.A — Correzione parser (candidato)
 Collaudo 82 (49570477884): audit positivo, tre browser negativi per equivalenza DOM. Analizzate strutturalmente le 23 pagine: spaziature, noscript, textarea e tabelle. Sostituito get_text con parser HTML5 e traversata nodi testo; fixture aggiunta. Dipendenze fissate nei workflow che generano indice. Il collaudo manuale Excellence esporta prima un candidato JSON e ripristina il file versionato; la verifica di freschezza resta obbligatoria e blocca il job se il file non coincide. Importare il candidato soltanto dopo esame e ripetere collaudo integrale. Nessuna equivalenza browser ancora attestata. Nessuna pubblicazione.
+
+## R93.1.5 — Consolidamento collaudo 85 e riesame residui
+15 dicembre 2026; run 49576918032, commit 21380046cebde183472c07a1ea1da0323521a3c6, quattro job positivi. Log dei tre browser confermano equivalenza DOM, cinque richieste JSON, fallback schema, indisponibilità parziale/totale e ripristino; 104 layout per browser, zero errori. A02 chiuso nel perimetro validato; A01 riconfermato. Da 27 a 5 fetch (-81,48%); indice 57235 byte contro 189990 byte dei soli HTML (-69,87%); non misure di latenza. Quattro ZIP verificati CRC; i due indici identici, blob 5216335b188454639383827c73676158d92580c2, SHA256 31b3ee1a7bfee5489924da1f4288e76449baf1be1473965b2e177a8905e4deb1. Audit 26 pagine/54 stati, zero violazioni automatiche, errori, segnalazioni manuale del motore e superamenti budget; massimo 695625 byte (libri.html), budget 1572864. 28 PNG verificati, 14 pagine a due larghezze; non revisione visiva completa.
+
+### Residui e condizioni di avanzamento
+| ID | Stato e destinazione |
+| --- | --- |
+| A01 | Chiuso nel perimetro testato; regressione superata nel run 85 |
+| A02 | Chiuso nel perimetro testato; rigenerazione e verifica indice obbligatorie a ogni modifica HTML, verifica automazioni in condizioni reali ancora da completare |
+| A03 | Aperto, inventario transitivo e vulnerabilità/riproducibilità in R93.5; nuove dipendenze HTML5 fissate, non attestata assenza di vulnerabilità |
+| A04 | Aperto: riesame di aggiungi-sede.py conferma due scritture consecutive; test-sedi-seo.py copre input, duplicati e generazione su copia, non interruzione tra scritture. Test isolato e mitigazione prima della chiusura R93.1 |
+| A05 | Riserva istituzionale aperta; autorizzazioni e dati personali da verificare dall'associazione, accessibilità PDF e peso in R93.3–4 |
+| A06 | Aperto: matrice visiva 26 pagine desktop/mobile e verifiche manuali in R93.2–3 |
+| A07 | Aperto: intestazioni HTTP e dipendenze in R93.5 |
+
+R93.1 non ancora chiuso integralmente: completare A04 e riesame dei rischi/automazioni, senza attestare assenza di criticità non verificate. Nessun rilascio, merge o attivazione autorizzati.
