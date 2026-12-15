@@ -184,6 +184,64 @@ try:
         expect(m).to_be_hidden()
         page.set_viewport_size({"width": 390, "height": 844})
 
+        # R93.3.1: independent keyboard and text-spacing probes.
+        accessibility_count = 0
+        for width in (320, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            for path in sorted(ROOT.glob("*.html")):
+                page.goto(origin + "/" + path.name, wait_until="load")
+                label = f"{ENGINE}: {path.name} {width}px"
+                expect(page.locator("main")).to_have_count(1)
+                page.keyboard.press("Tab")
+                expect(page.locator(".skip")).to_be_focused()
+                assert page.evaluate("""() => {
+                    const el = document.activeElement, s = getComputedStyle(el);
+                    return el.getBoundingClientRect().width > 0 &&
+                        s.visibility === 'visible' &&
+                        ((s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0)
+                         || s.boxShadow !== 'none');
+                }"""), label + ": indicatore focus skip link assente"
+                page.keyboard.press("Tab")
+                assert page.evaluate("!document.activeElement.matches('.skip,body,html')"), label + ": Tab non avanza"
+                page.keyboard.press("Shift+Tab")
+                expect(page.locator(".skip")).to_be_focused()
+                page.keyboard.press("Enter")
+                assert page.evaluate("location.hash") == "#contenuto", label + ": skip link"
+                spacing = page.add_style_tag(content="""
+                    main, main * {
+                      line-height: 1.5 !important;
+                      letter-spacing: .12em !important;
+                      word-spacing: .16em !important;
+                    }
+                    main p { margin-bottom: 2em !important; }
+                """)
+                try:
+                    if page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):
+                        errors.append(label + ": overflow documento con spaziatura testo")
+                finally:
+                    spacing.evaluate("el => el.remove()")
+                accessibility_count += 1
+        print(f"R93.3.1: {accessibility_count} stati tastiera e spaziatura testo verificati")
+        page.set_viewport_size({"width": 390, "height": 844})
+        for name, status in (
+            ("cerca.html", "#ricerca-stato"),
+            ("archivio.html", "#catalogo-stato"),
+            ("nel-mondo.html", "#mappa-stato"),
+            ("scrivici.html", "#form-feedback"),
+        ):
+            page.goto(origin + "/" + name)
+            expect(page.locator(status)).to_have_attribute("role", "status")
+        page.goto(origin + "/cerca.html")
+        page.locator("#ricerca").fill("inesistente-zz-890")
+        page.locator("#ricerca-avvia").press("Enter")
+        expect(page.locator("#ricerca-stato")).to_have_text("0 risultati")
+        page.goto(origin + "/index.html")
+        page.locator("#news-next").press("Enter")
+        expect(page.locator("#news-position")).to_have_text(re.compile(r"^2 di \d+$"))
+        page.goto(origin + "/nel-mondo.html")
+        page.get_by_role("button", name="Vai alla scheda di Roma (posizione indicativa) — da validare").press("Enter")
+        expect(page.locator("#mappa-sede-roma")).to_be_focused()
+
         # Funzioni del nuovo portale: dati reali, fixture isolate e nessuna pubblicazione.
         page.goto(origin + "/cerca.html")
         page.locator("#ricerca").fill("statuto 2025")
