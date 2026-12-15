@@ -141,14 +141,14 @@ def main():
     prev = data["segnalazioni"]
     out = []
     states = []
-    failed = False
+    failed = 0
     for src in sources:
         try:
             found = extract(src, get_source(src))
             out += found
             states.append({"id": src["id"], "stato": "controllo riuscito", "numero": len(found)})
         except (SourceUnavailable, OSError) as e:
-            failed = True
+            failed += 1
             out += [x for x in prev if x["fonte"] == src["id"]]
             states.append(
                 {
@@ -164,7 +164,10 @@ def main():
     )
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(states, ensure_ascii=False))
-    return 2 if failed else 0
+    # Un esito parziale non equivale a una verifica completa delle fonti.
+    if not sources or failed == len(sources):
+        return 2
+    return 3 if failed else 0
 
 
 if __name__ == "__main__":
