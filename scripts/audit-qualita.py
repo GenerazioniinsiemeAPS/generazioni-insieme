@@ -110,6 +110,37 @@ try:
                         )
                     ).to_be_visible(timeout=15000)
                     audit(page, rel, width, "risultati-ricerca", resources)
+                # R93.3.2.A: contrasto e reflow in stati aggiuntivi.
+                if width == 390:
+                    for mode in ("contrasto", "testo-200", "reflow-320", "combinato"):
+                        page.reload(wait_until="networkidle")
+                        page.set_viewport_size({"width": 320 if mode in ("reflow-320", "combinato") else 390, "height": 900})
+                        if mode in ("contrasto", "combinato"):
+                            button = page.locator('[data-accessibility="contrast"]')
+                            button.evaluate("el => el.click()")
+                            expect(button).to_have_attribute("aria-pressed", "true")
+                        if mode in ("testo-200", "combinato"):
+                            page.evaluate("""() => {
+                              const nodes = [...document.querySelectorAll('body, body *')];
+                              const sizes = nodes.map(e => parseFloat(getComputedStyle(e).fontSize));
+                              nodes.forEach((e,i) => {
+                                if (Number.isFinite(sizes[i])) e.style.setProperty('font-size', sizes[i]*2+'px','important');
+                              });
+                            }""")
+                        geometry = page.evaluate("""() => ({
+                          viewport: innerWidth, document: document.documentElement.scrollWidth,
+                          clipped: [...document.querySelectorAll('main p, main h1, main h2, main h3, main button, main a')]
+                            .filter(e => e.getClientRects().length && e.clientWidth > 0 &&
+                              ['hidden','clip'].includes(getComputedStyle(e).overflowX) &&
+                              e.scrollWidth > e.clientWidth + 1)
+                            .map(e => ({tag:e.tagName,text:e.textContent.trim().slice(0,100)}))
+                        })""")
+                        if geometry["document"] > geometry["viewport"] + 1 or geometry["clipped"]:
+                            report["errori"].append(f"{rel}: {mode}: {geometry}")
+                        audit(page, rel, geometry["viewport"], mode, resources)
+                        if mode in ("contrasto", "combinato"):
+                            button.evaluate("el => el.click()")
+                            expect(button).to_have_attribute("aria-pressed", "false")
                 ctx.close()
         browser.close()
 except Exception as e:
