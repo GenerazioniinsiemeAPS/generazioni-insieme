@@ -58,3 +58,8 @@ Testare casi ordinari, fallback, errori parziali/totali, recupero,
 concorrenza, richieste effettive e dimensione del nuovo indice.
 Nessuna promessa di riduzione della latenza senza misurazione.
 Stato A02: baseline misurata, soluzione proposta; codice non modificato.
+
+## R93.1.3.G — Consolidamento artefatti e riserva integrazione runtime
+15 dicembre 2026; collaudo 81, run 49566355689, commit eb7fc63b1b955f689108fe3096815264807e910b. Quattro job positivi; test generatore, misura, sicurezza e browser positivi. Tre ZIP scaricati e verificati (CRC). Indice: 23 percorsi univoci, 48985 byte; blob Git 5b3bd55c4fe76f14ba4b7e8716b20977c62e7a95 identico al file nel ramo. Riduzione del 74,22% rispetto ai soli 189990 byte HTML originari; non è una misura di latenza. Audit axe-core 4.14.1: 26 pagine, 54 stati, zero violazioni automatiche, errori o superamenti del budget di 1572864 byte. Anteprime: 28 PNG decodificabili, 14 pagine a 390 e 1440 px; non ancora revisione visiva integrale.
+
+Riserva A02: assets/portale.js usa ancora indice-pagine.json e fetch delle pagine; il nuovo indice è generato e archiviato, non ancora utilizzato dal percorso normale. A02 resta aperto. Prossimo passo R93.1.4: integrare lettura statica con validazione e fallback A01, verificare aggiornamento delle automazioni, equivalenza e richieste effettive prima di dichiarare risolto A02. R93.2 design system segue il completamento dell'audit tecnico, con matrice visiva 26 pagine desktop/mobile. Nessuna pubblicazione o attivazione autorizzata.
