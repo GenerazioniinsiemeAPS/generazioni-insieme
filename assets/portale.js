@@ -180,44 +180,79 @@
     let promise;
     const load = () =>
       (promise ??= (async () => {
+        let partial = false;
+        let available = 0;
+        // Conserva i risultati disponibili anche se una fonte non risponde.
+        async function recover(task, fallback, valid, count = true) {
+          try {
+            const value = await task();
+            if (!valid(value)) throw Error("Formato non valido");
+            if (count) available++;
+            return value;
+          } catch {
+            partial = true;
+            return fallback;
+          }
+        }
+        const rowsValid = (rows) =>
+          Array.isArray(rows) && rows.every((x) => x && typeof x === "object" && !Array.isArray(x));
         const [paths, catalog, bandi, manuali] = await Promise.all([
-          data("dati/indice-pagine.json"),
-          data("dati/catalogo-pubblico.json"),
-          data("dati/bandi.json"),
-          data("dati/bandi-manuali.json"),
+          recover(
+            () => data("dati/indice-pagine.json"),
+            [],
+            (x) => Array.isArray(x) && x.every(localPath),
+            false,
+          ),
+          recover(() => data("dati/catalogo-pubblico.json"), [], rowsValid),
+          recover(
+            () => data("dati/bandi.json"),
+            { segnalazioni: [], archivio: [] },
+            (x) => x && rowsValid(x.segnalazioni) && rowsValid(x.archivio),
+          ),
+          recover(() => data("dati/bandi-manuali.json"), [], rowsValid),
         ]);
         const list = await Promise.all(
-          paths.filter(localPath).map(async (p) => {
-            const r = await fetch(p);
-            if (!r.ok) throw Error(p);
-            const doc = new DOMParser().parseFromString(await r.text(), "text/html");
-            return {
-              titolo: doc.querySelector("h1")?.textContent || p,
-              descrizione: doc.querySelector('meta[name="description"]')?.content || "",
-              testo: doc.querySelector("main")?.textContent || "",
-              tipo: category(p),
-              percorso: p,
-            };
-          }),
+          paths.map((p) =>
+            recover(
+              async () => {
+                const r = await fetch(p);
+                if (!r.ok) throw Error(p);
+                const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+                return {
+                  titolo: doc.querySelector("h1")?.textContent || p,
+                  descrizione: doc.querySelector('meta[name="description"]')?.content || "",
+                  testo: doc.querySelector("main")?.textContent || "",
+                  tipo: category(p),
+                  percorso: p,
+                };
+              },
+              null,
+              (x) => x !== null,
+            ),
+          ),
         );
-        return [
-          ...catalog,
-          ...[...new Map([...bandi.segnalazioni, ...manuali].map((x) => [x.url, x])).values()].map(
-            (x) => ({
+        if (!available) throw Error("Indice non disponibile");
+        return {
+          partial,
+          rows: [
+            ...catalog,
+            ...[...new Map([...bandi.segnalazioni, ...manuali].map((x) => [x.url, x])).values()].map(
+              (x) => ({
+                titolo: x.titolo,
+                descrizione: "Segnalazione da verificare · " + x.fonte,
+                tipo: "bandi",
+                percorso: "bandi.html",
+              }),
+            ),
+            ...bandi.archivio.map((x) => ({
               titolo: x.titolo,
-              descrizione: "Segnalazione da verificare · " + x.fonte,
+              descrizione: "Archivio · " + x.stato + " · " + x.scadenza + " · " + x.nota,
               tipo: "bandi",
               percorso: "bandi.html",
-            }),
-          ),
-          ...bandi.archivio.map((x) => ({
-            titolo: x.titolo,
-            descrizione: "Archivio · " + x.stato + " · " + x.scadenza + " · " + x.nota,
-            tipo: "bandi",
-            percorso: "bandi.html",
-          })),
-          ...list,
-        ];
+            })),
+            ...list.filter(Boolean),
+          ],
+        };
       })());
     // Ignora le risposte asincrone appartenenti a una ricerca precedente.
     let seq = 0;
@@ -225,13 +260,17 @@
       const id = ++seq;
       $("ricerca-stato").textContent = "Ricerca in corso…";
       try {
-        const rows = await load();
+        const { rows, partial } = await load();
         if (id !== seq) return;
+        // Le ricerche successive riprovano le risorse mancanti.
+        if (partial) promise = null;
         const q = $("ricerca").value,
           t = $("ricerca-tipo").value;
         const found = rows.filter((x) => (!t || x.tipo === t) && match(x, q));
         $("ricerca-risultati").replaceChildren(...found.map(card));
-        $("ricerca-stato").textContent = found.length + " risultati";
+        $("ricerca-stato").textContent =
+          found.length + " risultati" +
+          (partial ? " · Ricerca parziale: alcune risorse non disponibili. Riprova." : "");
       } catch {
         if (id !== seq) return;
         promise = null;
