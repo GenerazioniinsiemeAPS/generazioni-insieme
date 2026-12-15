@@ -29,3 +29,32 @@ sicurezza completa. Nessun intervento sulla produzione.
 R93.1.2: riprodurre A01 con fixture sintetiche e verificare una soluzione
 che conservi risultati disponibili e segnali esplicitamente l'indice parziale.
 Proseguire poi con revisione dei generatori, workflow e controlli rimanenti.
+
+## R93.1.2 — Esito A01
+Collaudo 78, run 49553974224, commit 5dfa05d7d03968f8b49052a975929a1c918e0ebc, 15 dicembre 2026.
+Quattro job positivi. Log Chromium, Firefox e WebKit confermano il messaggio
+R93.1.2: indisponibilita parziale, totale e ripristino superati.
+104 layout per browser, zero errori; audit 54 stati, zero violazioni
+automatiche, zero budget superati, zero errori. A01 risolto nel perimetro
+dei test eseguiti. Non attestata conformità manuale integrale.
+
+## R93.1.3.A — Baseline A02
+Al primo caricamento completo: 23 HTML indicizzati (189990 byte) e
+4 JSON (1825 byte), totale 191815 byte non compressi e 27 fetch espliciti.
+Esclusi caricamento iniziale della pagina e altre risorse del browser.
+Non sono misure di latenza, compressione HTTP o traffico reale.
+Le ricerche successive riutilizzano la promise quando l'indice è completo.
+
+### Proposta da verificare
+Indice statico pre-generato delle 23 pagine pubbliche autorizzate,
+mantenendo separati catalogo, bandi automatici e manuali. Percorso normale:
+4 fetch anziché 27, riduzione teorica 85,19%. Fallback al meccanismo
+A01 esistente in caso di indice assente o non valido, senza perdita di
+risultati disponibili. Verificare equivalenza di titoli, descrizioni,
+testo e categorie, esclusioni, aggiornamento deterministico e freschezza.
+Controllare tutte le automazioni che modificano HTML, incluso bandi,
+sedi e rassegna, prima dell'integrazione. Non duplicare dati riservati.
+Testare casi ordinari, fallback, errori parziali/totali, recupero,
+concorrenza, richieste effettive e dimensione del nuovo indice.
+Nessuna promessa di riduzione della latenza senza misurazione.
+Stato A02: baseline misurata, soluzione proposta; codice non modificato.
