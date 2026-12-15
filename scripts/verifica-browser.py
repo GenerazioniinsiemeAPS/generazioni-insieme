@@ -58,6 +58,28 @@ try:
             for p in sorted(ROOT.glob("*.html")):
                 page.goto(origin + "/" + p.name, wait_until="load")
                 count += 1
+                # Exercise real lazy loading before capturing a full-page image.
+                # Scroll each visible content image into view, then wait for decode.
+                # Do not replace lazy loading in production markup.
+                for img in page.locator("main img").all():
+                    if img.is_visible():
+                        img.scroll_into_view_if_needed()
+                        img.evaluate("""async el => {
+                          await el.decode();
+                          if (!el.complete || !el.naturalWidth || !el.naturalHeight)
+                            throw Error("Immagine non decodificata: " + el.src);
+                        }""", timeout=10000)
+                page.evaluate("window.scrollTo(0, 0)")
+                if p.name == "libri.html":
+                    covers = page.locator("main img.book-cover-photo")
+                    expect(covers).to_have_count(2)
+                    for cover in covers.all():
+                        expect(cover).to_be_visible()
+                        assert cover.evaluate("el => el.complete && el.naturalWidth > 0"), "Copertina non caricata"
+                if p.name in ("modulistica.html", "redazione.html"):
+                    assert page.locator("footer").evaluate(
+                        "el => el.getBoundingClientRect().bottom + scrollY >= innerHeight - 1"
+                    ), "Footer non allineato al fondo"
                 if page.evaluate("document.documentElement.scrollWidth>innerWidth+1"):
                     details = page.evaluate(
                         """() => ({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
