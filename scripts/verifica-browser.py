@@ -4,7 +4,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
-import os, sys
+import os, sys, re
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = os.environ.get("GI_BROWSER", "chromium")
@@ -180,6 +180,60 @@ try:
         page.locator("#ricerca").fill("inesistente-zz-890")
         page.locator("#ricerca").press("Enter")
         expect(page.locator("#ricerca-stato")).to_have_text("0 risultati")
+        # Fixture HTTP isolate dai controlli ordinari: nessun dato reale modificato.
+        probe = ctx.new_page()
+        probe.on("pageerror", lambda e: errors.append(str(e)))
+        blocked = {"associazione.html"}
+        try:
+
+            def unavailable(route):
+                url = route.request.url
+                if not url.startswith(origin + "/"):
+                    route.abort()
+                elif url.rsplit("/", 1)[-1] in blocked:
+                    route.fulfill(status=503, body="Test indisponibilita")
+                else:
+                    route.continue_()
+
+            probe.route("**/*", unavailable)
+            probe.goto(origin + "/cerca.html")
+            query = probe.locator("#ricerca")
+            submit = probe.locator("#ricerca-avvia")
+            status = probe.locator("#ricerca-stato")
+            results = probe.locator("#ricerca-risultati")
+            statute = results.locator('a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')
+            query.fill("statuto 2025")
+            submit.click()
+            expect(status).to_contain_text("Ricerca parziale")
+            expect(statute).to_be_visible()
+            blocked.add("attivita.html")
+            submit.click()
+            expect(status).to_contain_text("Ricerca parziale")
+            expect(statute).to_be_visible()
+            blocked.clear()
+            submit.click()
+            expect(status).to_have_text(re.compile(r"^\d+ risultati$"))
+            expect(statute).to_be_visible()
+
+            blocked.add("catalogo-pubblico.json")
+            probe.reload()
+            query.fill("statuto")
+            submit.click()
+            expect(status).to_contain_text("Ricerca parziale")
+            blocked.update(
+                {"indice-pagine.json", "bandi.json", "bandi-manuali.json"}
+            )
+            submit.click()
+            expect(status).to_have_text("Indice non disponibile. Riprova.")
+            expect(results.locator("article")).to_have_count(0)
+            blocked.clear()
+            query.fill("statuto 2025")
+            submit.click()
+            expect(status).to_have_text(re.compile(r"^\d+ risultati$"))
+            expect(statute).to_be_visible()
+            print("R93.1.2: indisponibilita parziale, totale e ripristino superati")
+        finally:
+            probe.close()
         page.goto(origin + "/archivio.html")
         expect(
             page.locator(
