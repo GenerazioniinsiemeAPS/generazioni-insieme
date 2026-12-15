@@ -141,8 +141,16 @@ def main():
     prev = data["segnalazioni"]
     out = []
     states = []
+    # Le fonti manuali non generano richieste di rete né errori di acquisizione.
+    if any(type(src.get("automatico", True)) is not bool for src in sources):
+        raise ValueError("Modalità di acquisizione non valida")
+    automatic = sum(src.get("automatico", True) for src in sources)
     failed = 0
     for src in sources:
+        if not src.get("automatico", True):
+            out += [x for x in prev if x["fonte"] == src["id"]]
+            states.append({"id": src["id"], "stato": "consultazione esclusivamente manuale"})
+            continue
         try:
             found = extract(src, get_source(src))
             out += found
@@ -165,7 +173,7 @@ def main():
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(states, ensure_ascii=False))
     # Un esito parziale non equivale a una verifica completa delle fonti.
-    if not sources or failed == len(sources):
+    if not automatic or failed == automatic:
         return 2
     return 3 if failed else 0
 

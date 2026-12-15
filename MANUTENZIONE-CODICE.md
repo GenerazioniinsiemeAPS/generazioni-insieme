@@ -107,3 +107,14 @@ un problema distinto, da risolvere separatamente.
 Verificare le differenze con main e l'integrazione dei rami prima del rilascio.
 Conservare il commit di produzione precedente come riferimento di ripristino.
 Ogni modifica alla produzione richiede autorizzazione esplicita.
+
+## R92.2 — Osservatorio bandi
+
+Collaudi 75 e 68 positivi sul candidato ef9eb23; Roma Capitale non verificabile
+per redirect non autorizzato durante la lettura di robots.txt. La configurazione
+successiva esclude Roma dalle richieste automatiche, conserva il collegamento
+istituzionale e le eventuali segnalazioni precedenti, e mantiene possibile
+l'inserimento redazionale manuale. I codici 0, 3 e 2 indicano rispettivamente
+successo di tutte le fonti automatiche, esito parziale e nessuna fonte automatica
+verificata. Nessuna proposta automatica in caso di esito parziale.
+Collaudo del candidato aggiornato ancora necessario; main non modificato.

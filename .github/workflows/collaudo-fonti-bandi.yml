@@ -35,7 +35,7 @@ jobs:
           esito=0
           python scripts/aggiorna-bandi.py || esito=$?
           case "$esito" in
-            0) echo 'Tutte le fonti verificate' >> "$GITHUB_STEP_SUMMARY" ;;
+            0) echo 'Tutte le fonti automatiche verificate' >> "$GITHUB_STEP_SUMMARY" ;;
             3) echo '::warning::Verifica parziale: consultare manualmente le fonti non verificate'
                echo '⚠️ Verifica parziale: consultazione manuale necessaria per le fonti non verificate. Vedere rapporto bandi.' >> "$GITHUB_STEP_SUMMARY" ;;
             2) echo '::error::Nessuna fonte verificata'

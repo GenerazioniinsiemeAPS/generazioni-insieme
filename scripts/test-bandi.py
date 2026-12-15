@@ -86,6 +86,9 @@ class Test(unittest.TestCase):
 
     def test_partial_source_retains_previous(self):
         sources = json.loads((R / "dati/fonti-bandi.json").read_text())
+        # Simula una fonte automatica indisponibile, distinta dalla modalità manuale.
+        for src in sources:
+            src["automatico"] = True
         previous = {
             "fonte": "roma",
             "titolo": "Avviso precedente",
@@ -135,6 +138,32 @@ class Test(unittest.TestCase):
                 self.assertEqual(m.main(), 0)
             result = json.loads(p.read_text())
             self.assertEqual(len(result["fonti"]), len(sources))
+
+    def test_manual_source_is_never_fetched(self):
+        sources = json.loads((R / "dati/fonti-bandi.json").read_text())
+        previous = {
+            "fonte": "roma",
+            "titolo": "Avviso precedente",
+            "url": "https://www.comune.roma.it/web/it/avviso.page?contentId=1",
+            "stato": "da-verificare",
+        }
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "dati").mkdir()
+            p = root / "dati/bandi.json"
+            p.write_text(json.dumps({"segnalazioni": [previous], "archivio": []}))
+            (root / "dati/fonti-bandi.json").write_text(json.dumps(sources))
+            with (
+                patch.object(m, "ROOT", root),
+                patch.object(m, "get_source", return_value="ok") as fetch,
+                patch.object(m, "extract", return_value=[]),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(m.main(), 0)
+            self.assertEqual([c.args[0]["id"] for c in fetch.call_args_list], ["lazio", "aprilia"])
+            result = json.loads(p.read_text())
+            self.assertEqual(result["segnalazioni"], [previous])
+            self.assertEqual(result["fonti"][1]["stato"], "consultazione esclusivamente manuale")
 
     def test_unexpected_error_is_not_source_warning(self):
         with patch.object(m, "get_source", side_effect=RuntimeError("errore interno")):
