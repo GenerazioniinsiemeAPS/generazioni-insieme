@@ -6,6 +6,11 @@ from bs4 import BeautifulSoup
 
 R = Path(__file__).resolve().parents[1]
 errors = []
+from sedi_transazione import check as check_sedi
+try:
+    check_sedi(R / "dati")
+except (ValueError, KeyError, OSError, TypeError) as exc:
+    errors.append("Integrità sedi: " + str(exc))
 pages = {p: BeautifulSoup(p.read_text(), "html.parser") for p in R.glob("*.html")}
 n = 0
 for p, s in pages.items():

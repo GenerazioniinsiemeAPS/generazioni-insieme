@@ -85,3 +85,6 @@ Collaudo 82 (49570477884): audit positivo, tre browser negativi per equivalenza 
 | A07 | Aperto: intestazioni HTTP e dipendenze in R93.5 |
 
 R93.1 non ancora chiuso integralmente: completare A04 e riesame dei rischi/automazioni, senza attestare assenza di criticità non verificate. Nessun rilascio, merge o attivazione autorizzati.
+
+## R93.1.6 — A04: candidato transazione recuperabile
+Scritture atomiche per singolo JSON, registro locale delle versioni precedenti, ripristino esplicito con --ripristina, rollback su eccezione e blocco verifica-sito in presenza di registro incompleto o coordinate orfane. Test isolato con terminazione del processo dopo la prima sostituzione, blocco delle verifiche e nuovo inserimento dopo ripristino byte per byte. Limiti: scrittore unico, non atomicità simultanea dei due file, non garanzia contro perdita di alimentazione; non pubblicare o versionare registro e temporanei. A04 in attesa di collaudo. Nessun dato reale modificato. R93.1 resta aperto fino a verifica; A03/A05/A06/A07 restano nelle fasi assegnate.

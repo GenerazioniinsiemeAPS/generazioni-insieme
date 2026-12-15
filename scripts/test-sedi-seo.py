@@ -80,6 +80,43 @@ class Collaudo(unittest.TestCase):
         self.assertEqual(page.read_bytes(), rendered)
         self.run_script("verifica-sito.py")
 
+    def test_sede_interruzione_e_ripristino(self):
+        data = self.root / "dati"
+        names = ("sedi.json", "coordinate-sedi.json")
+        before = {name: (data / name).read_bytes() for name in names}
+        # Simula una terminazione reale dopo la prima sostituzione.
+        code = """
+import os, sys, json
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import sedi_transazione as tx
+root = Path(sys.argv[2])
+rows, coords = [json.loads((root / n).read_bytes()) for n in tx.NAMES]
+rows.append({"id": "test-interruzione"})
+coords["test-interruzione"] = {"lat": 0, "lon": 0}
+original = tx.atomic_write
+def interrupted(path, content):
+    original(path, content)
+    if path.name == "sedi.json":
+        os._exit(73)
+tx.atomic_write = interrupted
+tx.commit(root, rows, coords)
+"""
+        result = subprocess.run([sys.executable, "-c", code,
+                                 str(self.root / "scripts"), str(data)])
+        self.assertEqual(result.returncode, 73)
+        self.assertTrue((data / ".sedi-transazione.json").exists())
+        self.run_script("verifica-sito.py", success=False)
+        self.run_script("aggiungi-sede.py", *self.sede_args(), "--conferma", success=False)
+        self.run_script("aggiungi-sede.py", "--ripristina")
+        self.assertFalse((data / ".sedi-transazione.json").exists())
+        for name in names:
+            self.assertEqual((data / name).read_bytes(), before[name])
+        self.run_script("aggiungi-sede.py", "--ripristina")
+        self.run_script("aggiungi-sede.py", *self.sede_args(), "--conferma")
+        self.run_script("genera-pagine.py")
+        self.run_script("verifica-sito.py")
+
     def test_sede_dati_non_validi(self):
         data = self.root / "dati/sedi.json"
         before = data.read_bytes()

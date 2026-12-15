@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Registra una sede aperta e autorizzata con coordinate della città; non pubblica."""
-import argparse, json, re, math
+import argparse, json, re, math, sys
+from sedi_transazione import check, recover, commit
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[1] / "dati"
 P = R / "sedi.json"
 C = R / "coordinate-sedi.json"
+if sys.argv[1:] == ["--ripristina"]:
+    recover(R)
+    print("Ripristino sedi completato")
+    sys.exit(0)
+check(R)
 p = argparse.ArgumentParser()
 for k in ("id", "citta", "paese", "indirizzo"):
     p.add_argument("--" + k, required=True)
@@ -47,6 +53,5 @@ coords[a.id] = {
     "precisione": "citta",
     "nota": "Posizione indicativa della città, non indirizzo esatto della sede.",
 }
-P.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-C.write_text(json.dumps(coords, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+commit(R, data, coords)
 print("Sede aperta aggiunta alla bozza con indicatore rosso:", a.citta)
