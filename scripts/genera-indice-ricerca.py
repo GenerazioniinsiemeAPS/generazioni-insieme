@@ -4,7 +4,8 @@ import argparse
 import json
 import re
 from pathlib import Path
-from bs4 import BeautifulSoup
+from xml.dom import Node
+import html5lib
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {"redazione.html", "modulistica.html", "cerca.html"}
@@ -21,6 +22,15 @@ CATEGORIES = {
     "aprilia-si-racconta.html": "progetti",
     "progettazione-europea.html": "progetti",
 }
+
+
+def text_content(node):
+    # DOM textContent: testo e CDATA, non commenti o istruzioni.
+    return "".join(
+        child.data if child.nodeType in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE)
+        else text_content(child) if child.nodeType == Node.ELEMENT_NODE else ""
+        for child in node.childNodes
+    )
 
 
 def build(root):
@@ -42,19 +52,22 @@ def build(root):
         path = root / name
         if path.is_symlink() or not path.is_file() or path.resolve().parent != root:
             raise ValueError("Pagina locale non disponibile: " + name)
-        soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
-        mains = soup.find_all("main")
+        # HTML5, scripting disabilitato come DOMParser(text/html).
+        doc = html5lib.parse(path.read_text(encoding="utf-8"), treebuilder="dom",
+                             namespaceHTMLElements=False, scripting=False)
+        mains = doc.getElementsByTagName("main")
         if len(mains) != 1:
             raise ValueError("Elemento main non univoco: " + name)
-        heading = soup.find("h1")
-        description = soup.select_one('meta[name="description"]')
-        # Mantiene l'ordine del testo e gli spazi HTML; nessuna estrazione da PDF.
-        # get_text non equivale in tutti i casi a DOM textContent: verificare nei browser.
+        headings = doc.getElementsByTagName("h1")
+        heading = headings[0] if headings else None
+        description = next((m for m in doc.getElementsByTagName("meta")
+                            if m.getAttribute("name") == "description"), None)
+        # Conserva i nodi di testo e gli spazi secondo il parser HTML5.
         rows.append(
             {
-                "titolo": heading.get_text() if heading else name,
-                "descrizione": description.get("content", "") if description else "",
-                "testo": mains[0].get_text(),
+                "titolo": (text_content(heading) if heading else "") or name,
+                "descrizione": description.getAttribute("content") if description else "",
+                "testo": text_content(mains[0]),
                 "tipo": CATEGORIES.get(name, "altro"),
                 "percorso": name,
             }

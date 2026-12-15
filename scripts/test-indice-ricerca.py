@@ -80,6 +80,12 @@ class IndexTests(unittest.TestCase):
         self.assertTrue(output.endswith("\n"))
         self.assertEqual(output, generator.serialize(generator.build(self.root)))
 
+    def test_dom_text_whitespace_and_special_elements(self):
+        self.write_page("altro.html", "<main>\n  <h1>A</h1>\n  <!-- ignorato -->"
+                        "<noscript><p>B</p></noscript><textarea>\nC &amp; D</textarea>"
+                        "<table><tr><td>E</td></tr></table>\n</main>")
+        self.assertEqual(generator.build(self.root)[1]["testo"], "\n  A\n  BC & DE\n")
+
     def test_excluded_pages(self):
         for name in sorted(generator.EXCLUDED):
             with self.subTest(name=name):
