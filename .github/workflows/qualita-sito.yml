@@ -17,6 +17,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
+      - name: Test generatore indice ricerca Excellence
+        run: python scripts/test-indice-ricerca.py
+      - name: Misura indice ricerca (senza scrittura)
+        run: python scripts/genera-indice-ricerca.py --misura
       - name: Verifica serializzatore HTML condiviso
         run: python scripts/test-formato-html.py
       - name: Simulazione migrazione HTML (sola lettura)
