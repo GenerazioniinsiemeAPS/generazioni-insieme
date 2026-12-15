@@ -2525,3 +2525,26 @@ body.high-contrast main .form-shell {
     padding-block: 1.5rem;
   }
 }
+
+/* R93.3.1.A — explicit skip-link focus, including browser focus heuristics. */
+.skip:focus {
+  position: fixed;
+  inset: 12px auto auto 12px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  z-index: 10000;
+  background: #fff;
+  color: #102719;
+  outline: 3px solid #1458a6 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #fff;
+  transition: none;
+}
+@media (forced-colors: active) {
+  .skip:focus {
+    outline-color: Highlight !important;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

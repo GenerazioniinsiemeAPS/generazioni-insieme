@@ -194,13 +194,22 @@ try:
                 expect(page.locator("main")).to_have_count(1)
                 page.keyboard.press("Tab")
                 expect(page.locator(".skip")).to_be_focused()
-                assert page.evaluate("""() => {
+                # Explicit focus styling and geometry, independent of :focus-visible heuristics.
+                probe_focus = """() => {
                     const el = document.activeElement, s = getComputedStyle(el);
-                    return el.getBoundingClientRect().width > 0 &&
-                        s.visibility === 'visible' &&
-                        ((s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0)
-                         || s.boxShadow !== 'none');
-                }"""), label + ": indicatore focus skip link assente"
+                    const r = el.getBoundingClientRect();
+                    const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 3;
+                    const inside = r.width > 0 && r.height > 0 && r.left >= 0 &&
+                        r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+                    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return {ok: outline && inside && s.visibility === 'visible' &&
+                        Number(s.opacity) > 0 && !!hit && el.contains(hit),
+                        outline: s.outline, color: s.color, background: s.backgroundColor,
+                        rect: r.toJSON(), hit: hit?.tagName, focusVisible: el.matches(':focus-visible')};
+                }"""
+                details = page.evaluate(probe_focus)
+                if not details["ok"]:
+                    errors.append(label + ": focus skip link: " + repr(details))
                 page.keyboard.press("Tab")
                 assert page.evaluate("!document.activeElement.matches('.skip,body,html')"), label + ": Tab non avanza"
                 page.keyboard.press("Shift+Tab")
