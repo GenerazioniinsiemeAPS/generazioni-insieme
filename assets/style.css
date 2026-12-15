@@ -2431,3 +2431,97 @@ body.high-contrast .runts-details > div {
     font-size: clamp(1.5rem, 6.6vw, 1.9rem);
   }
 }
+
+/* R93.2.2 — Excellence: shared rhythm and component geometry.
+   Preserve palette, type families, menu behavior and accessibility overrides. */
+:root {
+  --ex-space-section: clamp(2.5rem, 5vw, 4.5rem);
+  --ex-space-card: clamp(1.125rem, 2.2vw, 1.75rem);
+  --ex-radius: 1rem;
+  --ex-shadow: 0 5px 18px #263d310d;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
+}
+body > footer {
+  margin-top: auto;
+  padding-block: 2rem;
+  overflow-wrap: anywhere;
+}
+main > section:not(.hero):not(.hero-photo):not(.page-hero):not(.aprilia-intro):not(.news-section):not(.world-home):not(.mod-gateway) {
+  padding-block: var(--ex-space-section);
+}
+main .page-hero {
+  padding-block: clamp(2rem, 4.5vw, 3.75rem);
+}
+main .page-hero h1 {
+  margin-bottom: .65rem;
+}
+main .page-hero .lead {
+  margin-block: .5rem 0;
+}
+main .card,
+main .board-card,
+main .catalog-empty,
+main .form-shell {
+  border-radius: var(--ex-radius);
+  box-shadow: var(--ex-shadow);
+}
+main .card {
+  padding: var(--ex-space-card);
+}
+main .card h3 {
+  line-height: 1.3;
+  margin-bottom: .75rem;
+}
+main .card p,
+main .article p,
+main .editorial-content > p {
+  line-height: 1.7;
+}
+main .article {
+  max-width: 76ch;
+}
+main .editorial-content > p,
+main .editorial-content > ol {
+  max-width: 75ch;
+}
+main .btn {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+main .buttons {
+  row-gap: .75rem;
+}
+main .field label {
+  line-height: 1.4;
+}
+main .field {
+  gap: .5rem;
+}
+body.high-contrast main .card,
+body.high-contrast main .board-card,
+body.high-contrast main .catalog-empty,
+body.high-contrast main .form-shell {
+  box-shadow: none;
+  border-color: var(--line);
+}
+@media (max-width: 600px) {
+  main .page-hero {
+    padding-block: 1.75rem;
+  }
+  main .buttons {
+    gap: .75rem;
+  }
+  main .card {
+    padding: var(--ex-space-card);
+  }
+  body > footer {
+    padding-block: 1.5rem;
+  }
+}
