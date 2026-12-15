@@ -137,7 +137,33 @@ try:
                         })""")
                         if geometry["document"] > geometry["viewport"] + 1 or geometry["clipped"]:
                             report["errori"].append(f"{rel}: {mode}: {geometry}")
+                        # Check each rendered brand text fragment, not just its container.
+                        brand = page.evaluate("""() => {
+                          const el = document.querySelector('.brand > span');
+                          if (!el) return {ok:false, reason:'brand missing'};
+                          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                          const failures = [];
+                          let node, fragments = 0;
+                          while ((node = walker.nextNode())) {
+                            if (!node.textContent.trim()) continue;
+                            const range = document.createRange();
+                            range.selectNodeContents(node);
+                            for (const r of range.getClientRects()) {
+                              if (!r.width || !r.height) continue;
+                              fragments++;
+                              const x = r.left + r.width / 2, y = r.top + r.height / 2;
+                              const hit = document.elementFromPoint(x,y);
+                              if (r.left < -1 || r.right > innerWidth+1 ||
+                                  r.top < -1 || r.bottom > innerHeight+1 || !hit || !el.contains(hit))
+                                failures.push({rect:r.toJSON(),hit:hit?.className || hit?.tagName || null});
+                            }
+                          }
+                          return {ok:fragments>0 && failures.length===0, fragments, failures};
+                        }""")
+                        if not brand["ok"]:
+                            report["errori"].append(f"{rel}: {mode}: brand: {brand}")
                         audit(page, rel, geometry["viewport"], mode, resources)
+                        report["risultati"][-1]["brand_geometria"] = brand
                         if mode in ("contrasto", "combinato"):
                             button.evaluate("el => el.click()")
                             expect(button).to_have_attribute("aria-pressed", "false")

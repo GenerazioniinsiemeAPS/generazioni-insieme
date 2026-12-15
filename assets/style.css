@@ -2548,3 +2548,13 @@ body.high-contrast main .form-shell {
     color: CanvasText;
   }
 }
+
+/* R93.3.3: keep brand and mobile controls in separate flow when text grows. */
+@media (max-width: 600px) {
+  .nav { gap: 12px; padding-block: 8px; }
+  .brand { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+  .brand img { flex: 0 0 55px; }
+  .brand > span { min-width: 0; overflow-wrap: anywhere; }
+  .menu { flex: 0 0 auto; max-width: 100%; }
+  .accessibility-controls > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+}

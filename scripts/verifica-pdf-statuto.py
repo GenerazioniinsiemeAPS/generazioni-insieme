@@ -12,6 +12,10 @@ out.mkdir(exist_ok=True)
 report = {"file": str(path.relative_to(root)), "esito": "revisione manuale necessaria"}
 try:
     report["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    report["sha256_originale_atteso"] = "77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec"
+    report["originale_invariato"] = report["sha256"] == report["sha256_originale_atteso"]
+    if not report["originale_invariato"]:
+        raise ValueError("Impronta originale statutario cambiata: revisione esplicita necessaria")
     reader = PdfReader(path, strict=False)
     report["cifrato"] = reader.is_encrypted
     if reader.is_encrypted:
