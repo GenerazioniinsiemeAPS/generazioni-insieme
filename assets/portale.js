@@ -200,7 +200,7 @@
           recover(
             () => data("dati/indice-pagine.json"),
             [],
-            (x) => Array.isArray(x) && x.every(localPath),
+            (x) => Array.isArray(x) && x.length > 0 && new Set(x).size === x.length && x.every((p) => typeof p === "string" && /^[a-z0-9][a-z0-9-]*\.html$/.test(p) && !["redazione.html", "modulistica.html", "cerca.html"].includes(p)),
             false,
           ),
           recover(() => data("dati/catalogo-pubblico.json"), [], rowsValid),
@@ -211,7 +211,20 @@
           ),
           recover(() => data("dati/bandi-manuali.json"), [], rowsValid),
         ]);
-        const list = await Promise.all(
+        // Validate static rows against the authorized public page list.
+        let staticRows = null;
+        if (paths.length) {
+          try {
+            const index = await data("dati/indice-ricerca.json");
+            if (!Array.isArray(index) || index.length !== paths.length || !index.every((row, i) =>
+              row && Object.keys(row).length === 5 && row.percorso === paths[i] &&
+              row.tipo === category(paths[i]) && ["titolo", "descrizione", "testo"].every((key) => typeof row[key] === "string")
+            )) throw Error("Indice non valido");
+            staticRows = index;
+            available++;
+          } catch { /* Ripristina la lettura delle pagine originali. */ }
+        }
+        const list = staticRows ?? await Promise.all(
           paths.map((p) =>
             recover(
               async () => {

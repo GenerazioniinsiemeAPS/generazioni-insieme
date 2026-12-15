@@ -33,6 +33,8 @@ jobs:
             *) exit "$rc" ;;
           esac
       - run: python scripts/genera-pagine.py && python scripts/test-bandi.py && python scripts/verifica-sito.py
+      - name: Rigenera e verifica indice ricerca
+        run: python scripts/genera-indice-ricerca.py --genera && python scripts/genera-indice-ricerca.py --verifica
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
@@ -51,7 +53,7 @@ jobs:
           git switch -c "$branch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dati/bandi.json bandi.html
+          git add dati/bandi.json bandi.html dati/indice-ricerca.json
           git commit -m 'Proposta aggiornamento fonti bandi'
           gh auth setup-git
           git push origin "$branch"

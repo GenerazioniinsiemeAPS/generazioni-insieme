@@ -180,10 +180,40 @@ try:
         page.locator("#ricerca").fill("inesistente-zz-890")
         page.locator("#ricerca").press("Enter")
         expect(page.locator("#ricerca-stato")).to_have_text("0 risultati")
+        # Equivalenza del testo e percorso normale senza richieste HTML.
+        probe_static = ctx.new_page()
+        try:
+            probe_static.goto(origin + "/cerca.html")
+            assert probe_static.evaluate("""async () => {
+              const paths = await (await fetch("dati/indice-pagine.json")).json();
+              const rows = await (await fetch("dati/indice-ricerca.json")).json();
+              const dom = await Promise.all(paths.map(async p => {
+                const d = new DOMParser().parseFromString(await (await fetch(p)).text(), "text/html");
+                return [p, d.querySelector("h1")?.textContent || p, d.querySelector('meta[name="description"]')?.content || "", d.querySelector("main")?.textContent || ""];
+              }));
+              return rows.length === paths.length && rows.every((r,i) => JSON.stringify([r.percorso,r.titolo,r.descrizione,r.testo]) === JSON.stringify(dom[i]));
+            }"""), "Indice statico non equivalente al DOM"
+            requested = []
+            probe_static.on("request", lambda req: requested.append(req.url))
+            probe_static.locator("#ricerca").fill("statuto 2025")
+            probe_static.locator("#ricerca-avvia").click()
+            expect(probe_static.locator("#ricerca-stato")).to_have_text(re.compile(r"^\d+ risultati$"))
+            assert len([u for u in requested if "/dati/" in u]) == 5, requested
+            assert not any(u.endswith(".html") for u in requested), requested
+            probe_static.route("**/dati/indice-ricerca.json", lambda route: route.fulfill(json=[]))
+            probe_static.reload()
+            requested.clear()
+            probe_static.locator("#ricerca").fill("statuto 2025")
+            probe_static.locator("#ricerca-avvia").click()
+            expect(probe_static.locator("#ricerca-stato")).to_have_text(re.compile(r"^\d+ risultati$"))
+            assert any(u.endswith("/associazione.html") for u in requested), requested
+            print("R93.1.4: equivalenza DOM, cinque richieste JSON e fallback schema superati")
+        finally:
+            probe_static.close()
         # Fixture HTTP isolate dai controlli ordinari: nessun dato reale modificato.
         probe = ctx.new_page()
         probe.on("pageerror", lambda e: errors.append(str(e)))
-        blocked = {"associazione.html"}
+        blocked = {"associazione.html", "indice-ricerca.json"}
         try:
 
             def unavailable(route):
@@ -215,7 +245,7 @@ try:
             expect(status).to_have_text(re.compile(r"^\d+ risultati$"))
             expect(statute).to_be_visible()
 
-            blocked.add("catalogo-pubblico.json")
+            blocked.update({"catalogo-pubblico.json", "indice-ricerca.json"})
             probe.reload()
             query.fill("statuto")
             submit.click()
