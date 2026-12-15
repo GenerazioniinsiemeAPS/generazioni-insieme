@@ -56,6 +56,18 @@ jobs:
           path: .anteprime/*.png
           include-hidden-files: true
           retention-days: 7
+      - name: Genera indice di ricerca da archiviare (solo ramo Excellence)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        run: |
+          python scripts/genera-indice-ricerca.py --genera
+          python scripts/genera-indice-ricerca.py --verifica
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        with:
+          name: indice-ricerca-excellence
+          path: dati/indice-ricerca.json
+          retention-days: 7
+          if-no-files-found: error
   audit:
     name: Accessibilità e risorse — audit tecnico
     runs-on: ubuntu-24.04
