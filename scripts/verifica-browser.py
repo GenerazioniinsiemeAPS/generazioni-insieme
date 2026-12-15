@@ -63,12 +63,37 @@ try:
                 # Do not replace lazy loading in production markup.
                 for img in page.locator("main img").all():
                     if img.is_visible():
-                        img.scroll_into_view_if_needed()
-                        img.evaluate("""async el => {
-                          await el.decode();
-                          if (!el.complete || !el.naturalWidth || !el.naturalHeight)
-                            throw Error("Immagine non decodificata: " + el.src);
-                        }""", timeout=10000)
+                        source = img.get_attribute("src")
+                        try:
+                            img.scroll_into_view_if_needed(timeout=10000)
+                            # Wait for the lazy request to finish before decode.
+                            handle = img.element_handle(timeout=10000)
+                            try:
+                                page.wait_for_function(
+                                    "el => el.complete && el.naturalWidth > 0 && el.naturalHeight > 0",
+                                    arg=handle, timeout=10000,
+                                )
+                                handle.evaluate("""async el => {
+                                  let timer;
+                                  try {
+                                    await Promise.race([
+                                      el.decode(),
+                                      new Promise((_, reject) => {
+                                        timer = setTimeout(() => reject(Error("Timeout decode")), 10000);
+                                      })
+                                    ]);
+                                    if (!el.complete || !el.naturalWidth || !el.naturalHeight)
+                                      throw Error("Immagine non decodificata: " + el.src);
+                                  } finally {
+                                    clearTimeout(timer);
+                                  }
+                                }""")
+                            finally:
+                                handle.dispose()
+                        except Exception as exc:
+                            raise RuntimeError(
+                                f"{ENGINE}: {p.name} {w}px: immagine {source!r}: {exc}"
+                            ) from exc
                 page.evaluate("window.scrollTo(0, 0)")
                 if p.name == "libri.html":
                     covers = page.locator("main img.book-cover-photo")
