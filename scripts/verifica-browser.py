@@ -69,23 +69,7 @@ try:
                 if (
                     ENGINE == "chromium"
                     and w in (1440, 390)
-                    and p.name
-                    in (
-                        "index.html",
-                        "bandi.html",
-                        "sedi.html",
-                        "privacy.html",
-                        "scrivici.html",
-                        "archivio.html",
-                        "sala-stampa.html",
-                        "modulistica.html",
-                        "cerca.html",
-                        "link-utili.html",
-                        "nel-mondo.html",
-                        "redazione.html",
-                        "contatti.html",
-                        "trasparenza.html",
-                    )
+
                 ):
                     out = Path(os.environ.get("GI_SCREENSHOTS", str(ROOT / ".anteprime")))
                     out.mkdir(exist_ok=True)
