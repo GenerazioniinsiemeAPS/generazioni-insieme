@@ -20,18 +20,28 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - run: python -m pip install beautifulsoup4==4.14.3
+      - run: python -m pip install beautifulsoup4==4.14.3 html5lib==1.1 six==1.17.0 webencodings==0.5.1
       - name: Controllo fonti istituzionali
         id: fetch
-        run: python scripts/aggiorna-bandi.py
+        run: |
+          rc=0
+          python scripts/aggiorna-bandi.py || rc=$?
+          case "$rc" in
+            0) echo "esito=completo" >> "$GITHUB_OUTPUT" ;;
+            3) echo "esito=parziale" >> "$GITHUB_OUTPUT"
+               echo "::warning::Acquisizione parziale: consultare manualmente le fonti non verificate." ;;
+            *) exit "$rc" ;;
+          esac
       - run: python scripts/genera-pagine.py && python scripts/test-bandi.py && python scripts/verifica-sito.py
+      - name: Rigenera e verifica indice ricerca
+        run: python scripts/genera-indice-ricerca.py --genera && python scripts/genera-indice-ricerca.py --verifica
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: rapporto-bandi
           path: dati/bandi.json
       - name: Proponi aggiornamento in bozza (opzionale)
-        if: success() && vars.ABILITA_PR_BANDI == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: success() && steps.fetch.outputs.esito == 'completo' && vars.ABILITA_PR_BANDI == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -43,7 +53,7 @@ jobs:
           git switch -c "$branch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dati/bandi.json bandi.html
+          git add dati/bandi.json bandi.html dati/indice-ricerca.json
           git commit -m 'Proposta aggiornamento fonti bandi'
           gh auth setup-git
           git push origin "$branch"

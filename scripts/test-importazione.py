@@ -9,6 +9,7 @@ spec = importlib.util.spec_from_file_location("importa", R / "scripts/importa-sc
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
+
 class Importazione(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -18,9 +19,15 @@ class Importazione(unittest.TestCase):
         (self.root / "dati/catalogo-pubblico.json").write_text("[]")
         (self.root / "notizie").mkdir()
         (self.root / "notizie/prova.txt").write_text("Notizia fittizia", encoding="utf-8")
-        self.draft = {"stato":"bozza-da-revisionare", "autorizzazioni_dichiarate":True,
-                      "tipo":"notizie", "titolo":"Test", "descrizione":"Descrizione", "anno":2026,
-                      "file":{"nome":"originale-privato.txt"}}
+        self.draft = {
+            "stato": "bozza-da-revisionare",
+            "autorizzazioni_dichiarate": True,
+            "tipo": "notizie",
+            "titolo": "Test",
+            "descrizione": "Descrizione",
+            "anno": 2026,
+            "file": {"nome": "originale-privato.txt"},
+        }
 
     def test_approval_and_public_fields(self):
         with self.assertRaises(ValueError):
@@ -33,17 +40,29 @@ class Importazione(unittest.TestCase):
 
     def test_reject_paths_and_active_documents(self):
         (self.root / "notizie/attivo.html").write_text("<script></script>")
-        for path in ["../prova.txt", "notizie/attivo.html", "notizie/assente.txt", "dati/catalogo-pubblico.json"]:
+        for path in [
+            "../prova.txt",
+            "notizie/attivo.html",
+            "notizie/assente.txt",
+            "dati/catalogo-pubblico.json",
+        ]:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 m.prepare(self.root, self.draft, "test", path, True)
 
     def test_reject_duplicate_and_unapproved(self):
         p = self.root / "dati/catalogo-pubblico.json"
-        p.write_text(json.dumps([{"id":"test", "percorso":"notizie/prova.txt"}]))
+        p.write_text(json.dumps([{"id": "test", "percorso": "notizie/prova.txt"}]))
         with self.assertRaises(ValueError):
             m.prepare(self.root, self.draft, "test", "notizie/prova.txt", True)
         with self.assertRaises(ValueError):
-            m.prepare(self.root, dict(self.draft, autorizzazioni_dichiarate=False), "other", "notizie/prova.txt", True)
+            m.prepare(
+                self.root,
+                dict(self.draft, autorizzazioni_dichiarate=False),
+                "other",
+                "notizie/prova.txt",
+                True,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

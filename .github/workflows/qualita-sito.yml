@@ -16,10 +16,41 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - run: python -m pip install beautifulsoup4==4.14.3 playwright==1.57.0
+      - run: python -m pip install beautifulsoup4==4.14.3 html5lib==1.1 six==1.17.0 webencodings==0.5.1 playwright==1.57.0
+      - name: Test generatore indice ricerca Excellence
+        run: python scripts/test-indice-ricerca.py
+      - name: Misura indice ricerca (senza scrittura)
+        run: python scripts/genera-indice-ricerca.py --misura
+      - name: Test sintetici gate revisione statuto (nessun dato privato)
+        run: python scripts/test-revisione-statuto.py
+      - name: Test sintetici HTML statutario privato (nessun dato reale)
+        run: python scripts/test-html-statuto.py
+      - name: Gate editoriale intervista temporaneamente sospesa
+        run: python scripts/test-intervista-sospesa.py
+      - name: Verifica serializzatore HTML condiviso
+        run: python scripts/test-formato-html.py
+      - name: Simulazione migrazione HTML (sola lettura)
+        run: python scripts/migra-formato-html.py --applica && git diff --exit-code
       - run: python scripts/genera-pagine.py && python scripts/configura-seo.py && git diff --exit-code
       - run: python scripts/test-bandi.py && python scripts/test-bandi-manuali.py && python scripts/test-importazione.py && python scripts/gestisci-bandi-manuali.py --verifica && python scripts/test-sedi-seo.py && python scripts/verifica-sito.py && python scripts/verifica-catalogo.py && python scripts/verifica-sicurezza.py
       - run: python scripts/test-rassegna.py && python scripts/genera-rassegna.py --verifica
+      - name: Produci candidato indice HTML5 per revisione (solo Excellence)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        run: |
+          python scripts/genera-indice-ricerca.py --genera
+          python scripts/genera-indice-ricerca.py --verifica
+          mkdir -p "$RUNNER_TEMP/indice-candidato"
+          cp dati/indice-ricerca.json "$RUNNER_TEMP/indice-candidato/"
+          git restore -- dati/indice-ricerca.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        with:
+          name: indice-ricerca-candidato-html5
+          path: ${{ runner.temp }}/indice-candidato/indice-ricerca.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verifica freschezza indice statico dopo i generatori
+        run: python scripts/genera-indice-ricerca.py --verifica
       - name: Verifica sintassi Python prima dei browser
         run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps chromium
@@ -48,10 +79,22 @@ jobs:
           path: .anteprime/*.png
           include-hidden-files: true
           retention-days: 7
+      - name: Genera indice di ricerca da archiviare (solo ramo Excellence)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        run: |
+          python scripts/genera-indice-ricerca.py --genera
+          python scripts/genera-indice-ricerca.py --verifica
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/sviluppo/r93-premium-elite-excellence'
+        with:
+          name: indice-ricerca-excellence
+          path: dati/indice-ricerca.json
+          retention-days: 7
+          if-no-files-found: error
   audit:
     name: Accessibilità e risorse — audit tecnico
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -59,19 +102,28 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.57.0
+      - run: python -m pip install playwright==1.57.0 pypdf==6.4.0
       - name: Verifica sintassi Python prima dei browser
         run: python -m compileall -q scripts
       - run: python -m playwright install --with-deps chromium
       - name: Installa motore di audit (solo runner)
         run: npm install --prefix "$RUNNER_TEMP/gi-audit" --ignore-scripts --no-audit --no-fund axe-core@4.14.1
+      - name: Inventario strutturale PDF statutario
+        run: python scripts/verifica-pdf-statuto.py
       - name: Audit pagine, stati interattivi e peso risorse
+        if: success() || failure()
         run: python scripts/audit-qualita.py "$RUNNER_TEMP/gi-audit/node_modules/axe-core/axe.min.js"
+      - name: Colori forzati Chromium — focus skip link e reflow
+        if: success() || failure()
+        run: python scripts/verifica-colori-forzati.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: audit-accessibilita-risorse
-          path: .audit/rapporto.json
+          path: |
+            .audit/rapporto.json
+            .audit/statuto-pdf.json
+            .audit/colori-forzati.json
           include-hidden-files: true
           retention-days: 7
   compatibilita:
@@ -99,3 +151,18 @@ jobs:
           GI_BROWSER: ${{ matrix.browser }}
           # Il container esegue i test come root; Firefox richiede HOME di proprietà dell'utente corrente.
           HOME: /root
+  perimetro-pages:
+    name: Perimetro GitHub Pages — build senza pubblicazione
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build Jekyll (stessa versione del deployment verificato)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verifica inventario e integrita dei file del build
+        run: python3 scripts/verifica-perimetro-pages.py _site

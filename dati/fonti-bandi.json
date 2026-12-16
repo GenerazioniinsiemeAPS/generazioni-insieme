@@ -11,7 +11,8 @@
       "/documenti/"
     ],
     "portal": "https://bandiavvisi.regione.lazio.it/bandiavvisi/",
-    "note": "Avvisi sociali e portale regionale"
+    "note": "Avvisi sociali e portale regionale",
+    "automatico": true
   },
   {
     "id": "roma",
@@ -27,7 +28,8 @@
       "/web/it/avviso.page"
     ],
     "portal": "https://www.comune.roma.it/web/it/bandi-e-concorsi.page?tem=sociale&tem=sociale1",
-    "note": "Avvisi del settore sociale"
+    "note": "Avvisi del settore sociale — consultazione esclusivamente manuale",
+    "automatico": false
   },
   {
     "id": "aprilia",
@@ -42,6 +44,7 @@
       "/notizie/"
     ],
     "portal": "https://www.comune.aprilia.lt.it/tipi-di-notizia/avvisi",
-    "note": "Avvisi comunali"
+    "note": "Avvisi comunali",
+    "automatico": true
   }
 ]

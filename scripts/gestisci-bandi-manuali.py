@@ -8,8 +8,10 @@ from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 def read(root, name):
     return json.loads((root / "dati" / name).read_text(encoding="utf-8"))
+
 
 def validate(row, sources):
     required = {"fonte", "titolo", "url", "stato", "data_consultazione"}
@@ -22,13 +24,20 @@ def validate(row, sources):
     if not isinstance(title, str) or not 20 <= len(title.strip()) <= 400:
         raise ValueError("Titolo non valido")
     u = urlsplit(row["url"])
-    if (u.scheme != "https" or u.hostname not in src["hosts"] or
-            u.username or u.password or u.port not in (None, 443) or u.fragment or
-            not any(u.path.startswith(p) for p in src["paths"])):
+    if (
+        u.scheme != "https"
+        or u.hostname not in src["hosts"]
+        or u.username
+        or u.password
+        or u.port not in (None, 443)
+        or u.fragment
+        or not any(u.path.startswith(p) for p in src["paths"])
+    ):
         raise ValueError("URL non istituzionale o percorso non ammesso")
     if datetime.date.fromisoformat(row["data_consultazione"]) > datetime.date.today():
         raise ValueError("Data di consultazione futura")
     return row
+
 
 def load(root=ROOT):
     sources = {x["id"]: x for x in read(root, "fonti-bandi.json")}
@@ -41,14 +50,23 @@ def load(root=ROOT):
         seen.add(row["url"])
     return rows, sources
 
+
 def add(root, fonte, titolo, url, confirm):
     if not confirm:
         raise ValueError("Confermare la consultazione del documento pubblico")
     rows, sources = load(root)
     u = urlsplit(url)
     normalized = urlunsplit((u.scheme, u.netloc, u.path, u.query, ""))
-    row = validate({"fonte": fonte, "titolo": titolo.strip(), "url": normalized,
-                    "stato": "da-verificare", "data_consultazione": datetime.date.today().isoformat()}, sources)
+    row = validate(
+        {
+            "fonte": fonte,
+            "titolo": titolo.strip(),
+            "url": normalized,
+            "stato": "da-verificare",
+            "data_consultazione": datetime.date.today().isoformat(),
+        },
+        sources,
+    )
     if any(x["url"] == row["url"] for x in rows):
         raise ValueError("URL duplicato")
     rows.append(row)
@@ -56,6 +74,7 @@ def add(root, fonte, titolo, url, confirm):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -76,6 +95,7 @@ def main():
             print("Segnalazione in bozza. Eseguire il generatore e sottoporre a revisione.")
     except (ValueError, KeyError, TypeError) as e:
         parser.error(str(e))
+
 
 if __name__ == "__main__":
     main()

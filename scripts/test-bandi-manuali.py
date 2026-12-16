@@ -10,6 +10,7 @@ spec = importlib.util.spec_from_file_location("manuali", R / "scripts/gestisci-b
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
+
 class TestManuali(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -33,14 +34,17 @@ class TestManuali(unittest.TestCase):
         self.assertEqual(len(json.loads(self.path.read_text())), 1)
 
     def test_reject_unsafe_url(self):
-        for url in ["https://evil.invalid/web/it/bando-concorso.page",
-                    "https://sso.comune.roma.it/web/it/bando-concorso.page",
-                    "http://www.comune.roma.it/web/it/bando-concorso.page",
-                    "https://www.comune.roma.it:8443/web/it/bando-concorso.page",
-                    "https://www.comune.roma.it/area-riservata"]:
+        for url in [
+            "https://evil.invalid/web/it/bando-concorso.page",
+            "https://sso.comune.roma.it/web/it/bando-concorso.page",
+            "http://www.comune.roma.it/web/it/bando-concorso.page",
+            "https://www.comune.roma.it:8443/web/it/bando-concorso.page",
+            "https://www.comune.roma.it/area-riservata",
+        ]:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 m.add(self.root, "roma", self.title, url, True)
         self.assertEqual(json.loads(self.path.read_text()), [])
+
 
 if __name__ == "__main__":
     unittest.main()
