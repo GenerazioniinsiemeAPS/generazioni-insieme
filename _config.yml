@@ -1,6 +1,9 @@
 # GitHub Pages: publish only the portal, not maintenance material.
 # Runtime assets and the original document retain their existing paths.
 exclude:
+  # Exclude the implicit Primer theme stylesheet; retain portal assets/style.css.
+  - "assets/css/style.scss"
+  - "assets/css/style.css"
   - "AUDIT-ACCESSIBILITA-EXCELLENCE-R93-3.md"
   - "AUDIT-ACCESSIBILITA-EXCELLENCE-R93-4-6.md"
   - "AUDIT-DESIGN-EXCELLENCE-R93-2.md"
