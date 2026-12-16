@@ -49,3 +49,14 @@ Nessuna variazione di budget, autorizzazioni o credenziali.
 Nessun merge o deployment autorizzato da questo verbale.
 
 Autorizzazione del soggetto competente: da acquisire.
+
+## Addendum R93 — PREMIUM ELITE EXCELLENCE, 16 dicembre 2026
+
+Candidato verificato: f3dc25d57bba7cb083fccb1e13a904b625e932c8, PR 5.
+Collaudo 104 (run 49898122701): cinque job positivi. Fonti bandi 74 (run 49898122740): positivo.
+Perimetro Jekyll: 59 file, zero mancanti, non autorizzati o differenti; SHA-256 verificati dal job 153777123856. Nessun deployment. Tema implicito disattivato.
+Artefatti acquisiti: audit 17045574374 e anteprime 17045274617. Audit axe-core 4.14.1: 26 pagine, 158 stati, zero violazioni, errori o superamenti budget (massimo 698916 byte su 1572864). Colori forzati: 52/52 stati positivi in emulazione Chromium, non prova con tecnologia assistiva reale.
+Anteprime: 52 PNG, 26 pagine a 1440 e 390 px, revisione panoramica. Modulistica e redazione hanno immagini identiche a entrambe le larghezze; sorgenti distinte con canonical rispettivi e titolo/descrizione di area riservata. Verificare intenzionalità editoriale. Non costituisce revisione visiva a piena risoluzione.
+Statuto: originale invariato (SHA-256 77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec), 15 pagine senza testo estraibile, lingua/titolo/tag/StructTreeRoot assenti. Validazione istituzionale e documentale sospesa; necessarie verifica dati personali, trascrizione fedele e revisione accessibile. Nessuna certificazione WCAG.
+CNAME: www.generazioniinsieme.org; DNS, HTTPS, impostazioni Pages effettive e ripristino operativo non verificati in questa sessione. Riferimento storico di produzione cbb1570b28b2d52958a08f46e2d857b6981f06ae da riconfermare. Restano le riserve istituzionali precedenti, verifica manuale con tecnologie assistive, controllo privacy e autorizzazione esplicita.
+Esito: positivo per i controlli automatici del candidato indicato, rilascio sospeso. Questo addendum modifica solo il verbale escluso dal build; ricollaudare il nuovo commit. Nessun merge o pubblicazione.
