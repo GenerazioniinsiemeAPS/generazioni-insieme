@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 98."""
+"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 99."""
 import argparse
 import hashlib
 import mimetypes
@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "9d5a2c52c2af20d407946ba656878a98a33b1b3d"
+COMMIT = "3ef4d1527feb513499398c3c67f4f09099ffdf7b"
 # Impronte Git blob (SHA-1) dal tree del commit sopra; nessun contenuto privato.
 MANIFEST = {
     "aprilia-si-racconta.html": "7ee69b7a04b44c35679e52c8cbfe9ba36de278ad",
@@ -30,7 +30,7 @@ MANIFEST = {
     "assets/pietro-fazio.jpg": "100e9510b5ecef4d300b2c20b7ad83ac385c2c4a",
     "assets/portale.js": "c22604779f57ab896d03273fae685ef6f37c6107",
     "assets/site.js": "6c4b62ab219fdc3e94423b59a9d622d648d25e55",
-    "assets/style.css": "6559a9aef1bbe84779b8909c4984f7c169bd4deb",
+    "assets/style.css": "442ea9f4d774a1bf687530a9d9559a1bca71801e",
     "associazione.html": "4641e42cdb88dd0040b821f9d15a5e1dccb7dac5",
     "attivita.html": "aa3d8f3b0a268a722674ffee52a752b6d09134a6",
     "bandi.html": "040ca163bc396e646e73a6f2e30cba74af5d69f4",

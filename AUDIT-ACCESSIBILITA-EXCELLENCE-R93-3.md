@@ -233,3 +233,29 @@ Segnaposto: sul campione Chromium 98 il testo risulta sopra la soglia 4,5:1 ma c
 Aggiunto a `scripts/verifica-browser.py` controllo dei colori effettivamente calcolati, del rapporto e dell'opacità del segnaposto ai quattro viewport già previsti, modalità normale e alto contrasto, ripristinando lo stato iniziale. Copertura attesa: 5 campi (Archivio, Cerca, Nel mondo, Sala stampa, Scrivici) × 4 viewport × 2 modalità = 40 verifiche per motore, 120 complessive in Chromium/Firefox/WebKit. Soglie interne più severe: 6:1 e 10:1; fallimento esplicito per copertura insufficiente. Preservate le verifiche preesistenti. Sintassi Python/JS e cinque verifiche sintetiche della funzione di contrasto (casi positivi, colore marginale, opacità, ripristino e alpha) riuscite localmente; confermata copertura dei cinque controlli nel DOM statico. Browser reali non disponibili nell'esecutore locale: esiti nuovi da confermare nel collaudo 99. Le misure della tabella sono precedenti alla correzione, non nuove schermate del candidato.
 
 Richiedere **collaudo 99** con Qualità sito sul ramo Excellence, senza pubblicazione. Dopo il risultato verificare job, artefatti, log con 40 controlli per motore, anteprime e colori forzati; ripuntare il manifest del server locale solo al candidato collaudato. M01–M05 restano aperti; M06–M07 attendono revisione e approvazione umana dello statuto, che non è stato modificato. La pagina neutra Interviste resta in vigore. Nessun merge, deployment, modifica al ramo main o pubblicazione.
+
+
+## R93.4.3 — Consolidamento del collaudo 99 (16 dicembre 2026)
+
+Run [49880191808](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/49880191808), commit `3ef4d1527feb513499398c3c67f4f09099ffdf7b`, 20:06:33–20:09:27 CET (2m 54s), **success**, ramo `sviluppo/r93-premium-elite-excellence`. Tutti e quattro i job conclusi con successo: verifica, Compatibilità Firefox, Compatibilità WebKit, audit tecnico. Confermati nei log **40 controlli del contrasto segnaposto per ciascuno dei tre motori, 120/120** alle soglie interne 6:1 e 10:1; 104 layout e 52 stati tastiera/spaziatura per motore, 312 e 156 complessivi, zero errori. Gate statutario 9+5 test ed editoriale 4 test superati. Nessun deployment.
+
+### Artefatti
+Tutti e quattro gli ZIP scaricati: SHA256 coincidenti con digest API, CRC validi, provenienza dal commit 99 confermata, scadenza 23 dicembre 2026.
+
+| Artefatto | ID | Esito |
+| --- | --- | --- |
+| audit-accessibilita-risorse | 17039320351 | Tre JSON letti e verificati |
+| anteprime-premium-elite | 17038586506 | 52/52 PNG decodificabili |
+| indice-ricerca-excellence | 17037587771 | 23 voci |
+| indice-ricerca-candidato-html5 | 17037304846 | JSON identico rispetto all'altro indice: SHA256 `76ff2de6e1dc9677f896d7d97fae2ca4778caae3f013673576e7584ede554219` |
+
+Audit axe: 158 stati, zero violazioni, zero segnalazioni incomplete, zero budget superati, zero errori. Emulazione Chromium colori forzati: 52 stati, zero errori; non prova Windows High Contrast reale. Esaminate visivamente le due schermate mobile Cerca e Scrivici: i segnaposto appaiono leggibili. Nei PNG aggiornati rilevato #52645a su #ffffff nelle regioni dei segnaposto di entrambe le pagine (rapporto 6,31:1), a conferma del miglioramento rispetto a 4,61:1 del run 98. Non è certificazione WCAG né chiusura dell'intera prova manuale di contrasto.
+
+Statuto originale PDF: 15 pagine senza testo estraibile, non taggato, SHA256 invariata `77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec`. Nessun OCR pubblicato e nessuna approvazione umana presunta. La pagina neutra Interviste rimane in vigore, gate editoriale positivo.
+
+### Anteprima locale vincolata al candidato 99
+Confrontato il manifest di 54 risorse con il tree Git completo del commit 99: 53 impronte invariate, solo `assets/style.css` aggiornato a `442ea9f4d774a1bf687530a9d9559a1bca71801e`. Ripuntato il server locale al commit 99, mantenendo l'elenco di 54 risorse. Tre test sintetici del server nuovamente superati (integrità, symlink, limitazioni HTTP). Non è stata eseguita l'intera anteprima con le 54 risorse reali in questa sessione.
+
+Per eseguire le verifiche manuali scaricare lo ZIP di questo aggiornamento del ramo Excellence, estrarlo privatamente, aprire PowerShell nella cartella estratta (Python 3 necessario): `py -3 scripts\avvia-collaudo-locale.py . --verifica`, poi `py -3 scripts\avvia-collaudo-locale.py .`; aprire http://127.0.0.1:8765/ . Verificare che siano indicate 54 risorse e commit 3ef4d15. Non pubblicare né esporre in rete. Conservare evidenze delle verifiche manuali M01–M05; completare M06–M07 con doppio confronto umano e approvazione associativa dello statuto.
+
+**Non avviare il collaudo 100 per il solo aggiornamento documentale e del manifest.** Il candidato automatico 99 è verde; il rilascio resta subordinato alle prove manuali e alla gestione statutaria. Nessun merge, modifica al ramo main o pubblicazione.
