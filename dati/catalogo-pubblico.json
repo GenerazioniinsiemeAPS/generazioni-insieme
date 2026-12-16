@@ -10,15 +10,6 @@
     "percorso": "documenti/statuto-generazioni-insieme-aps-2025.pdf"
   },
   {
-    "id": "intervista",
-    "tipo": "notizie",
-    "titolo": "Notizie e intervista",
-    "descrizione": "Contenuti già presenti nel sito associativo.",
-    "categoria": "Interviste",
-    "territorio": "",
-    "percorso": "intervista.html"
-  },
-  {
     "id": "libri",
     "tipo": "documenti",
     "titolo": "Le pubblicazioni dell'associazione",
