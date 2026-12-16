@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 97."""
+"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 98."""
 import argparse
 import hashlib
 import mimetypes
@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "143f3f71400d6d2007dd5e161d318c80b611db94"
+COMMIT = "9d5a2c52c2af20d407946ba656878a98a33b1b3d"
 # Impronte Git blob (SHA-1) dal tree del commit sopra; nessun contenuto privato.
 MANIFEST = {
     "aprilia-si-racconta.html": "7ee69b7a04b44c35679e52c8cbfe9ba36de278ad",
@@ -29,7 +29,6 @@ MANIFEST = {
     "assets/paolo-terrinoni.png": "e4ac1871cf10dbd2d90f1bdbdb6c772d7f582146",
     "assets/pietro-fazio.jpg": "100e9510b5ecef4d300b2c20b7ad83ac385c2c4a",
     "assets/portale.js": "c22604779f57ab896d03273fae685ef6f37c6107",
-    "assets/presidente.png": "e4ac1871cf10dbd2d90f1bdbdb6c772d7f582146",
     "assets/site.js": "6c4b62ab219fdc3e94423b59a9d622d648d25e55",
     "assets/style.css": "6559a9aef1bbe84779b8909c4984f7c169bd4deb",
     "associazione.html": "4641e42cdb88dd0040b821f9d15a5e1dccb7dac5",
@@ -41,16 +40,16 @@ MANIFEST = {
     "contatti.html": "969f7f9b015de0d276f1d8ca33662a85b48f611f",
     "dati/bandi-manuali.json": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
     "dati/bandi.json": "adad97fa9a9c30e5384532f3085490f7d903f8db",
-    "dati/catalogo-pubblico.json": "e24ecc4d1fd747ccf73fa64307aaf9f94ab4d356",
+    "dati/catalogo-pubblico.json": "5f1cfc1740cc8de96e39415f3acae6c9cc83b23a",
     "dati/coordinate-sedi.json": "be29ff655666e432865fcb10bc683c4a82161658",
     "dati/indice-pagine.json": "6b5082d4b5adcfeecd30a6d7c029729e02606486",
-    "dati/indice-ricerca.json": "5216335b188454639383827c73676158d92580c2",
+    "dati/indice-ricerca.json": "f7a04b2cbbe687419ac73fa79ea70807600ec9f8",
     "dati/sedi.json": "31131dcfcb07eed72e4f8d65d607879b14b13534",
     "dati/sito.json": "17f8a7e486de4dca40692104f53ba2c5f03e90e1",
     "diventa-socio.html": "ef3f0c664b5461e1a3be1f8e72b0991cf8441af8",
     "documenti/statuto-generazioni-insieme-aps-2025.pdf": "5427d06808258e0e35ed81c21770a3bf411b9daa",
     "index.html": "a6ddbe29fe6f1acc47cc660426f73473850ee736",
-    "intervista.html": "e9ec69347aac0345d3056e667a3b43cbd18b4355",
+    "intervista.html": "6543a6b9141adb09d1bc0a5cb67334caba4720d1",
     "libri.html": "c7243795695ae68cf3884a7eb532e1c8a406afd7",
     "link-utili.html": "1b23a05b9c52b5b0cacc0bbb0dfc13d7dec306f7",
     "missione-valori.html": "5e9e68446c36012fc829c8fc0aac3b65e6b56ed7",
@@ -60,7 +59,7 @@ MANIFEST = {
     "privacy.html": "efea515bdfaca7dc2d5a921ed3d77a2bca3645c4",
     "progettazione-europea.html": "c70bbe503bb0b8a1d41927ebf7895f799459df82",
     "redazione.html": "6f1a653a9c7dac5d3d2e500c6a90df9b7a913524",
-    "sala-stampa.html": "50027841593ad6e9e347ca25eb20a5a071d191b6",
+    "sala-stampa.html": "5c77a1027c2e70e0bcff5740b18bdb67b0689a9e",
     "scrivici.html": "3aac5025c28f8ccacb8cb3162768049eb9c8108f",
     "sedi.html": "c25a1993ae8d3d17d1069ba0d1b08e1410ada0c3",
     "trasparenza.html": "9a8ff0147adaac7a0675c3594df434083c73203d",
@@ -138,7 +137,7 @@ def handler_for(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cartella", type=Path, help="Cartella estratta dello ZIP del commit 97")
+    parser.add_argument("cartella", type=Path, help="Cartella estratta dello ZIP del commit 98")
     parser.add_argument("--verifica", action="store_true", help="Controlla impronte senza avviare il server")
     args = parser.parse_args()
     try:

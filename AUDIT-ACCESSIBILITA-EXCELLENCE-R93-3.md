@@ -161,3 +161,32 @@ Statuto: aggiunto `scripts/genera-html-statuto.py`, che richiede il registro pri
 Verifiche locali: 9/9 test gate preesistenti, 5/5 nuovi test HTML privato, 4/4 test editoriali sintetici (18 complessivi), sintassi Python e lettura YAML positive. Indice verificato con parser DOM lxml: 23/23 righe coerenti; confronto con indice HTML5 del run 97 prima delle modifiche coincidente su tutte le 23 righe, solo due aggiornate. Il parser ufficiale html5lib, serializzatore BeautifulSoup e browser non disponibili per verifica completa locale in questa sessione: affidati al collaudo 98, preservando tutte le prove esistenti eccetto l'aspettativa sul contenuto volutamente sospeso. Il server locale R93.3.8 rimane vincolato esclusivamente allo ZIP del commit 97 (non a questo nuovo candidato); dopo run 98 predisporre nuova impronta e anteprima per M01–M05. Nessun esito manuale presunto.
 
 Avviare manualmente il **collaudo 98** sul nuovo commit del ramo `sviluppo/r93-premium-elite-excellence` tramite Qualità sito, senza pubblicazione. Verificare tutti i job, i quattro artefatti, le nuove prove e l'assenza del contenuto editoriale sospeso. Nessuna modifica allo statuto PDF, nessun merge, deployment o cambiamento del ramo main.
+
+
+## R93.4.0 — Consolidamento collaudo 98 e anteprima locale aggiornata (16 dicembre 2026)
+
+Collaudo n. 98, run [49877275781](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/49877275781), commit `9d5a2c52c2af20d407946ba656878a98a33b1b3d`: **success**, 19:52:48–19:55:57 CET (3m 9s). Tutti i quattro job confermati; 9 test gate statutario, 5 test generatore HTML privato e 4 test editoriali superati nella CI. Generatori e serializzazione senza differenze, indice HTML5 ufficiale coerente. Catalogo: 2 schede; indice: 23 pagine. Nuove prove browser per pagina neutra, assenza della scheda e dei risultati della vecchia bozza riuscite su Chromium, Firefox e WebKit.
+
+### Evidenze
+Tutti gli ZIP scaricati e verificati: SHA256 coincidenti con digest API, CRC validi.
+| Artefatto | ID | Esito |
+| --- | --- | --- |
+| indice-ricerca-excellence | 17038030148 | 23 voci, JSON SHA256 `76ff2de6e1dc9677f896d7d97fae2ca4778caae3f013673576e7584ede554219` |
+| indice-ricerca-candidato-html5 | 17037225982 | JSON identico byte per byte |
+| audit-accessibilita-risorse | 17037071481 | Tre JSON letti |
+| anteprime-premium-elite | 17036892706 | 52 PNG decodificabili; esaminate per intero le due schermate della pagina intervista |
+
+158 stati / 26 pagine: zero violazioni axe, zero segnalazioni incomplete, zero errori e zero budget superati; 104/104 verifiche geometriche marchio. 312 layout e 156 stati tastiera/spaziatura complessivi, zero errori. Colori forzati Chromium 52/52. Statuto originale: 15 pagine, senza testo estraibile, non taggato, impronta SHA256 `77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec` confermata. Artefatti disponibili fino al 23 dicembre 2026. Non si tratta di certificazione WCAG.
+
+Intervista: nelle due anteprime, la pagina neutra è leggibile e presenta titoli, avviso e collegamento alla sala stampa, senza testo o ritratto della bozza. Confermato nuovo indice con titolo neutro. Rimane il blocco editoriale temporaneo; nessuna autorizzazione di ripristino presunta.
+
+### Anteprima locale e prove manuali
+Aggiornato il manifest del server locale alle 54 risorse del commit 98 (quattro impronte aggiornate e ritratto dedicato escluso). Nessun cambiamento runtime del portale; 3/3 test sintetici del server nuovamente superati. Non è stato eseguito il server con tutte le 54 risorse reali in questa sessione.
+
+Per eseguire M01–M05 su Windows, scaricare ZIP di questo aggiornamento del ramo Excellence, estrarre in una cartella privata, aprire PowerShell nella cartella estratta con index.html ed eseguire `py -3 scripts\avvia-collaudo-locale.py . --verifica`, poi `py -3 scripts\avvia-collaudo-locale.py .` (Python 3 necessario). Aprire http://127.0.0.1:8765/ e non esporre in rete. Il controllo deve confermare 54 risorse e commit 9d5a2c5 prima di avviare le prove. Registrare per ogni verifica pagina, versione browser/sistema, zoom, sequenza di azioni e screenshot. Non inserire dati personali reali o inviare email.
+
+Prima sequenza: Home → Tab (skip link visibile) → Invio (contenuto), menu/Shift+Tab/Escape, ricerca senza risultati, poi zoom nativo 200% e 400% su Home, Cerca, Privacy, Trasparenza, Scrivici e Progettazione europea, estendendo alle altre pagine. Verificare assenza di contenuti tagliati o focus oscurato, non chiudere l'esito senza evidenza. Proseguire con misure di contrasto, Windows High Contrast, NVDA e VoiceOver secondo M03–M05.
+
+M06/M07: recuperare privatamente la bozza OCR della R93.3.4; nessuna pagina approvata in più. Dopo doppio confronto umano e approvazione associativa, eseguire il gate e il generatore HTML privato; verificare il candidato con lettori di schermo e fedeltà prima di ogni collegamento pubblico. Se la bozza non è disponibile, rigenerarla dall'originale verificato con lo script già predisposto; non caricarla nel repository pubblico.
+
+Non avviare collaudo 99 solo per annotazione e aggiornamento manifest. Proseguire dopo le evidenze manuali e la gestione statutaria; nessun merge, deployment, modifica al ramo main o pubblicazione.
