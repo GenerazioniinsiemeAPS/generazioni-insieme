@@ -103,3 +103,28 @@ Confermato via API il successo del run 96 sul commit `8931de635add36d186999c4c7f
 | M07 | HTML statutario dopo approvazione | Confronto finale con testo, semantica, tastiera, contrasto e screen reader | Aperto |
 
 Prove locali del nuovo gate: 9/9 test sintetici riusciti, sintassi Python verificata. Copertura: registro completo sintetico, revisore duplicato, testo modificato, pagina duplicata, incertezza aperta, approvazione mancante, originale alterato, testo assente e bozza non approvata. Aggiunto il test sintetico alla suite Qualità sito; nessun dato OCR nella CI. Nessun cambiamento alle pagine, al PDF o ai criteri automatici esistenti. Collaudo 97 da eseguire sul nuovo commit del ramo Excellence; verificare i quattro job e artefatti. Restano necessari i controlli manuali, non è consentita alcuna pubblicazione o merge.
+
+
+## R93.3.7 — Consuntivo collaudo 97 e passaggio ai controlli manuali (16 dicembre 2026)
+
+Collaudo n. 97, run [49873279048](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/49873279048), commit `143f3f71400d6d2007dd5e161d318c80b611db94`: esito **success** (19:33–19:40 CET, 7m 16s). Verificati via API e log tutti i quattro job (Chromium, audit, Firefox, WebKit) e il nuovo passo sintetico del gate statutario: **9/9 test superati**. Questo risultato non implica approvazione umana dello statuto.
+
+### Evidenze riesaminate
+Tutti i quattro ZIP sono stati scaricati; SHA256 confrontati con i digest dell'API GitHub, tutti coincidenti; verifica CRC senza errori.
+| Artefatto | ID | Esito |
+| --- | --- | --- |
+| anteprime-premium-elite | 17035838729 | 52 PNG decodificabili; non revisione visiva integrale |
+| audit-accessibilita-risorse | 17035756780 | 3 JSON letti e verificati |
+| indice-ricerca-excellence | 17035588093 | 23 voci, JSON identico al candidato |
+| indice-ricerca-candidato-html5 | 17033788605 | 23 voci, SHA256 JSON `31b3ee1a7bfee5489924da1f4288e76449baf1be1473965b2e177a8905e4deb1` |
+
+- Audit axe-core 4.14.1: 26 pagine / 158 stati, zero violazioni, zero segnalazioni incomplete, zero superamenti budget e zero errori; geometria marchio 104/104.
+- Compatibilità: 104 layout e 52 stati tastiera/spaziatura per browser (312 layout, 156 stati complessivi, zero errori).
+- Colori forzati Chromium: 52/52 esiti positivi, zero errori.
+- PDF originale: 15 pagine senza testo estraibile, lingua/titolo assenti, non taggato; impronta SHA256 `77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec` confermata, originale invariato.
+- Artefatti non scaduti al controllo, scadenza prevista 23 dicembre 2026.
+
+### Passaggio operativo
+Non avviare un nuovo collaudo solamente per questo aggiornamento documentale. Verifiche M01–M07 della R93.3.6 ancora aperte. Priorità: (1) riprendere la trascrizione privata e sottoporla ai due revisori, senza pubblicare OCR o informazioni personali; (2) eseguire le prove manuali su un'anteprima locale del commit collaudato, iniziando da tastiera e zoom in browser reale, poi contrasto/Windows High Contrast e lettori di schermo. Registrare per ogni prova data, commit, pagina, ambiente, operazioni, risultato, difetto eventuale ed evidenza privata. Non usare il sito pubblico su una revisione differente come prova del candidato. (3) Solo con evidenze positive, approvazione associativa e HTML statutario validato, preparare il successivo candidato tecnico e il relativo collaudo.
+
+Questa annotazione non modifica pagine, PDF, workflow, sicurezza o configurazione di produzione. Non dichiara conformità WCAG 2.2 AA integrale; nessun merge, nessun deployment o pubblicazione autorizzata.
