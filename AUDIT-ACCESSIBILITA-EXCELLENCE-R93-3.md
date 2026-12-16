@@ -128,3 +128,25 @@ Tutti i quattro ZIP sono stati scaricati; SHA256 confrontati con i digest dell'A
 Non avviare un nuovo collaudo solamente per questo aggiornamento documentale. Verifiche M01–M07 della R93.3.6 ancora aperte. Priorità: (1) riprendere la trascrizione privata e sottoporla ai due revisori, senza pubblicare OCR o informazioni personali; (2) eseguire le prove manuali su un'anteprima locale del commit collaudato, iniziando da tastiera e zoom in browser reale, poi contrasto/Windows High Contrast e lettori di schermo. Registrare per ogni prova data, commit, pagina, ambiente, operazioni, risultato, difetto eventuale ed evidenza privata. Non usare il sito pubblico su una revisione differente come prova del candidato. (3) Solo con evidenze positive, approvazione associativa e HTML statutario validato, preparare il successivo candidato tecnico e il relativo collaudo.
 
 Questa annotazione non modifica pagine, PDF, workflow, sicurezza o configurazione di produzione. Non dichiara conformità WCAG 2.2 AA integrale; nessun merge, nessun deployment o pubblicazione autorizzata.
+
+
+## R93.3.8 — Anteprima locale vincolata al collaudo 97 e pre-verifica visiva (16 dicembre 2026)
+
+Esaminate composizioni della parte iniziale delle 52 schermate del run 97 (26 pagine a 390 e 1440 px): marchio, barra di navigazione, comandi leggibilità e titoli coerenti; nessuna evidente sovrapposizione in queste porzioni. Non sono state esaminate a scala nativa tutte le sezioni lunghe, né stati dinamici o focus. Non chiude M01–M05.
+
+### Strumento locale per prove manuali
+Il candidato 97 ha `indicizzabile: true`, quindi il generatore di pacchetti anteprima protetta non lo esporta (correttamente). Non ridurre tale protezione. Aggiunto `scripts/avvia-collaudo-locale.py` indipendente dalla CI: serve in sola lettura 55 risorse allowlist del commit `143f3f71400d6d2007dd5e161d318c80b611db94`, con controllo delle impronte Git blob; verifica aggiuntiva SHA256 del PDF originale, blocco prima dell'avvio se un file manca o differisce. Serve solo su 127.0.0.1:8765; nessuna directory list, file interni, script operativi o dati non autorizzati; risposte noindex/no-store e robots locale Disallow. Il server non è un hosting di produzione. Non modificare la configurazione originale.
+
+Prove locali: 3/3 test sintetici (`scripts/test-collaudo-locale.py` su Linux) con casi positivi e negativi: integrità, file alterato o assente, symlink, GET/HEAD, JSON, robots, header noindex, esclusione percorsi interni e traversal, rifiuto Host non locale e POST. Confrontati con il tree del commit i byte dei 38 file testuali acquisiti via GitHub API: tutte le impronte coincidono; nessun riferimento locale diretto src/href/poster mancante nei file HTML. Restano da verificare end-to-end le 55 risorse estratte in un unico pacchetto, il comportamento browser sul server e le tecnologie assistive reali. Nessun test automatico sostituito.
+
+Procedura Windows: scaricare ZIP del nuovo commit R93.3.8 (solo ramo Excellence), estrarre in una cartella privata, aprire PowerShell nella cartella estratta (quella con index.html). Se Python 3 è già presente, eseguire:
+```powershell
+py -3 scripts\avvia-collaudo-locale.py . --verifica
+py -3 scripts\avvia-collaudo-locale.py .
+```
+Aprire http://127.0.0.1:8765/; Ctrl+C per arresto. Non esporre in rete, non inviare email, non usare dati personali reali o seguire i link esterni durante il test. Le prove M01 e M02 iniziano su Home, Cerca, Scrivici, Privacy, Trasparenza e Progettazione europea, poi si estendono a tutte le pagine. Per M03–M05 registrare misure e versioni effettive secondo matrice precedente; nessun esito presunto.
+
+### Osservazione editoriale bloccante prima del rilascio
+La pagina `intervista.html` del candidato mostra un avviso esplicito che chiede verifica della versione definitiva, data e autorizzazione dell'interessato; nel contempo contiene il testo e il ritratto, meta robots index,follow e una voce nel catalogo pubblico. È un rischio di pubblicazione di contenuti ancora da confermare, indipendente dal collaudo WCAG. Richiedere conferma associativa documentata oppure concordare un candidato che sostituisca la bozza con una pagina neutra e aggiorni i percorsi/indice; non presumere consenso. Nessuna modifica editoriale in questa fase.
+
+Statuto: rispetto al run 97 nessuna approvazione umana aggiuntiva, bozza OCR da recuperare in sede privata e verificare da due revisori. M01–M07 aperti. Il collaudo 97 resta baseline per il sito; non richiedere run 98 solo per questo strumento esterno al runtime. Nessun merge, pubblicazione o modifica alle pagine.
