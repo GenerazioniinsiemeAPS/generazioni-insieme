@@ -48,3 +48,34 @@ Candidato 96: aggiunto controllo Chromium in modalità colori forzati a 320/1440
 | Pubblicazione | Solo dopo esiti e autorizzazione esplicita | Nessun merge, nessun deploy in questa fase |
 
 Avviare manualmente il workflow Qualità sito sul ramo sviluppo/r93-premium-elite-excellence; verificare tutti i job e i quattro artefatti, incluso il nuovo rapporto. Non rieseguire semplicemente il run 95, che punta al commit precedente.
+
+
+## R93.3.5 — Consuntivo collaudo 96 (16 dicembre 2026)
+
+Collaudo n. 96, run [49841190578](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/actions/runs/49841190578), commit `8931de635add36d186999c4c7f4d577930c6059e`, ramo `sviluppo/r93-premium-elite-excellence`: conclusione **success**, quattro job completati con successo (verifica Chromium, audit, Firefox, WebKit). Confermati dai log 52 stati tastiera/spaziatura per ciascun browser (156 complessivi). Il passo colori forzati ha esito positivo.
+
+### Evidenze riesaminate
+Tutti e quattro gli ZIP sono stati scaricati; SHA256 coincidenti con i digest dell'API GitHub, controllo CRC senza errori.
+| Artefatto | ID | Esito |
+| --- | --- | --- |
+| audit-accessibilita-risorse | 17020217307 | Tre JSON leggibili, esiti dettagliati sotto |
+| anteprime-premium-elite | 17020960374 | 52 PNG decodificati; non equivale a revisione visiva |
+| indice-ricerca-candidato-html5 | 17020746227 | JSON leggibile, 23 voci |
+| indice-ricerca-excellence | 17018194745 | JSON identico byte per byte al candidato, SHA256 31b3ee1a7bfee5489924da1f4288e76449baf1be1473965b2e177a8905e4deb1 |
+
+- Audit axe-core 4.14.1: 26 pagine, 158 stati, zero violazioni, zero segnalazioni incomplete, zero errori e zero superamenti del budget.
+- Colori forzati: 52/52 stati positivi, 26 pagine a 320 e 1440 CSS px, zero errori; emulazione Chromium, non prova Windows High Contrast reale né certificazione.
+- Statuto: 15 pagine senza testo estraibile, lingua/titolo assenti, MarkInfo/StructTreeRoot assenti; SHA256 originale confermato. Nessuna modifica al PDF.
+- Artefatti disponibili secondo API fino al 23 dicembre 2026.
+
+### Gate R93.3.5 — completamento manuale prima di qualsiasi rilascio
+| Controllo | Stato | Condizione di chiusura |
+| --- | --- | --- |
+| Collaudo automatico 96 | Superato sul commit indicato | Nessun nuovo test necessario per questa sola annotazione documentale |
+| Fedeltà statuto OCR | Aperto, 0/15 pagine approvate nell'ultimo registro | Due revisori, confronto con originale e approvazione associativa |
+| Zoom reale e spaziatura | Aperto | Evidenza manuale per pagine, viewport, zoom e difetti |
+| Contrasto e focus non oscurato | Aperto | Misure e verifica visiva, anche con Windows High Contrast |
+| Screen reader | Aperto | Evidenze NVDA e VoiceOver con versioni, annunci e percorsi |
+| Pubblicazione | Non autorizzata | Chiudere le verifiche e ottenere autorizzazione esplicita |
+
+Prossima priorità: revisione documentale delle 15 pagine dello statuto e raccolta delle evidenze manuali nella matrice della fase R93.3.4. Non confondere OCR con testo statutario autentico. Nessuna modifica funzionale, nessun merge, nessun deployment; il collaudo 96 si riferisce al commit precedente a questa annotazione.
