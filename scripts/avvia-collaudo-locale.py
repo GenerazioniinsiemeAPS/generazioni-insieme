@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 99."""
+"""Anteprima locale, sola lettura, del candidato Excellence collaudato n. 100."""
 import argparse
 import hashlib
 import mimetypes
@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "3ef4d1527feb513499398c3c67f4f09099ffdf7b"
+COMMIT = "33ed57977f02767d100e3a81bec45d70f559f9e6"
 # Impronte Git blob (SHA-1) dal tree del commit sopra; nessun contenuto privato.
 MANIFEST = {
     "aprilia-si-racconta.html": "7ee69b7a04b44c35679e52c8cbfe9ba36de278ad",
@@ -28,12 +28,12 @@ MANIFEST = {
     "assets/paolo-terrinoni.jpg": "3ceab87b80a1a4c1e5c6371f7f96794084a6c192",
     "assets/paolo-terrinoni.png": "e4ac1871cf10dbd2d90f1bdbdb6c772d7f582146",
     "assets/pietro-fazio.jpg": "100e9510b5ecef4d300b2c20b7ad83ac385c2c4a",
-    "assets/portale.js": "c22604779f57ab896d03273fae685ef6f37c6107",
+    "assets/portale.js": "ddcbb32c2e05fc17ef9152c73d04706bc9fbe028",
     "assets/site.js": "6c4b62ab219fdc3e94423b59a9d622d648d25e55",
     "assets/style.css": "442ea9f4d774a1bf687530a9d9559a1bca71801e",
     "associazione.html": "4641e42cdb88dd0040b821f9d15a5e1dccb7dac5",
     "attivita.html": "aa3d8f3b0a268a722674ffee52a752b6d09134a6",
-    "bandi.html": "040ca163bc396e646e73a6f2e30cba74af5d69f4",
+    "bandi.html": "611750025906b9aa5b55839eedff25d8944301c1",
     "cerca.html": "cd4d81d8d2f44be2e0f00b88ef7efd007f5be1ee",
     "collaborazioni.html": "20ee932902f47320d9cd551f4c404f27b9323734",
     "consiglio-direttivo.html": "ce13018afe4ebe79b57a4d8471ac197efc3cd6b9",
@@ -43,7 +43,7 @@ MANIFEST = {
     "dati/catalogo-pubblico.json": "5f1cfc1740cc8de96e39415f3acae6c9cc83b23a",
     "dati/coordinate-sedi.json": "be29ff655666e432865fcb10bc683c4a82161658",
     "dati/indice-pagine.json": "6b5082d4b5adcfeecd30a6d7c029729e02606486",
-    "dati/indice-ricerca.json": "f7a04b2cbbe687419ac73fa79ea70807600ec9f8",
+    "dati/indice-ricerca.json": "50c7a137472ee1e71721c08c4b0faf5d1a6a14b6",
     "dati/sedi.json": "31131dcfcb07eed72e4f8d65d607879b14b13534",
     "dati/sito.json": "17f8a7e486de4dca40692104f53ba2c5f03e90e1",
     "diventa-socio.html": "ef3f0c664b5461e1a3be1f8e72b0991cf8441af8",
@@ -51,7 +51,7 @@ MANIFEST = {
     "index.html": "a6ddbe29fe6f1acc47cc660426f73473850ee736",
     "intervista.html": "6543a6b9141adb09d1bc0a5cb67334caba4720d1",
     "libri.html": "c7243795695ae68cf3884a7eb532e1c8a406afd7",
-    "link-utili.html": "1b23a05b9c52b5b0cacc0bbb0dfc13d7dec306f7",
+    "link-utili.html": "fb16946b825f7d28c6776e76b6d42f7a9ed175cb",
     "missione-valori.html": "5e9e68446c36012fc829c8fc0aac3b65e6b56ed7",
     "modulistica.html": "65d4b58a7a79bacf9c54fe2f33e0e6eec62682c5",
     "nel-mondo.html": "8f8cadbc026ecc76814b7ebcae59af6047121cc8",
@@ -59,9 +59,9 @@ MANIFEST = {
     "privacy.html": "efea515bdfaca7dc2d5a921ed3d77a2bca3645c4",
     "progettazione-europea.html": "c70bbe503bb0b8a1d41927ebf7895f799459df82",
     "redazione.html": "6f1a653a9c7dac5d3d2e500c6a90df9b7a913524",
-    "sala-stampa.html": "5c77a1027c2e70e0bcff5740b18bdb67b0689a9e",
+    "sala-stampa.html": "f81ced680b8ffb2224b52b04f875baf1bb211249",
     "scrivici.html": "3aac5025c28f8ccacb8cb3162768049eb9c8108f",
-    "sedi.html": "c25a1993ae8d3d17d1069ba0d1b08e1410ada0c3",
+    "sedi.html": "57201de4b178fe3c1b42b307d3faf380606f248e",
     "trasparenza.html": "9a8ff0147adaac7a0675c3594df434083c73203d",
     "volontariato.html": "58532fe1bea5b091ae463cf5285375b40106de12"
 }
