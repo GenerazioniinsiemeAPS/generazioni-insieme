@@ -190,3 +190,14 @@ Prima sequenza: Home → Tab (skip link visibile) → Invio (contenuto), menu/Sh
 M06/M07: recuperare privatamente la bozza OCR della R93.3.4; nessuna pagina approvata in più. Dopo doppio confronto umano e approvazione associativa, eseguire il gate e il generatore HTML privato; verificare il candidato con lettori di schermo e fedeltà prima di ogni collegamento pubblico. Se la bozza non è disponibile, rigenerarla dall'originale verificato con lo script già predisposto; non caricarla nel repository pubblico.
 
 Non avviare collaudo 99 solo per annotazione e aggiornamento manifest. Proseguire dopo le evidenze manuali e la gestione statutaria; nessun merge, deployment, modifica al ramo main o pubblicazione.
+
+
+## R93.4.1 — Verifica indipendente dell'archivio integrale (16 dicembre 2026)
+
+Scaricato lo ZIP GitHub del commit `3f7bd189224ca1a3ddd106007b053c12708d1731` (13.149.995 byte; 126 file). Verifica indipendente sul contenuto estratto dall'archivio: hash Git blob SHA-1 calcolato su ciascuna delle 54 risorse elencate nel manifest del server locale, **54/54 coincidenti, zero discrepanze**. Verificata anche l'impronta Git del server locale stesso (`1fccb5348596aaa4a149da1fe4cce89981146d87`). Confermata l'assenza del ritratto dedicato `assets/presidente.png` nell'albero del candidato; nessuna modifica alle altre immagini istituzionali.
+
+Statuto PDF originale effettivamente estratto: 8.188.725 byte, SHA256 `77270327212dbf3593af54a90a81e4033d180af90666a67b2f2c2894a20ad2ec`, coincidente con il collaudo 98. Nessun testo OCR o candidato HTML aggiunto al repository. Integrità documentale verificata, non approvazione della trascrizione.
+
+Limite della sessione: l'archivio scaricato nell'ambiente browser non è accessibile all'ambiente di esecuzione Python; non è stato possibile avviare il server reale del candidato né eseguire le prove manuali su di esso. Il controllo indipendente delle 54 impronte non sostituisce il comando `--verifica` e la prova interattiva locale. M01–M05 restano aperti; M06–M07 restano aperti in attesa di doppio confronto umano, approvazione associativa e verifica semantica del candidato HTML privato.
+
+Anteprima verificata: [ZIP del commit 3f7bd18](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/archive/3f7bd189224ca1a3ddd106007b053c12708d1731.zip). Il codice e l'archivio del portale non sono stati modificati da questa annotazione. Non richiedere un nuovo run per il solo aggiornamento documentale. Collaudo 99 subordinato a interventi sostanziali o a nuove evidenze da integrare nelle prove. Nessun merge, deployment, modifica al ramo main o pubblicazione.
