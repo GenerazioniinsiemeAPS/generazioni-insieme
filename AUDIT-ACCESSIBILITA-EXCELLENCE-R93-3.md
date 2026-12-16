@@ -79,3 +79,27 @@ Tutti e quattro gli ZIP sono stati scaricati; SHA256 coincidenti con i digest de
 | Pubblicazione | Non autorizzata | Chiudere le verifiche e ottenere autorizzazione esplicita |
 
 Prossima priorità: revisione documentale delle 15 pagine dello statuto e raccolta delle evidenze manuali nella matrice della fase R93.3.4. Non confondere OCR con testo statutario autentico. Nessuna modifica funzionale, nessun merge, nessun deployment; il collaudo 96 si riferisce al commit precedente a questa annotazione.
+
+## R93.3.6 — Gate documentale e candidato collaudo 97 (16 dicembre 2026)
+
+Confermato via API il successo del run 96 sul commit `8931de635add36d186999c4c7f4d577930c6059e`. La revisione OCR resta aperta: nessuna nuova pagina approvata. Il registro privato non viene caricato sul repository pubblico. Il nuovo script `scripts/verifica-revisione-statuto.py` verifica l'originale e il registro privato, richiedendo 15 testi non vuoti, due identificativi distinti di revisori per pagina, data, esito e impronta SHA256 di ciascun testo corretto, assenza di incertezze e approvazione associativa riferita al manifest delle 15 impronte. Non verifica veridicità di identità, correttezza linguistica, firme o fedeltà effettiva: resta indispensabile il confronto umano.
+
+### Procedura privata
+1. Conservare il PDF originale invariato; riprendere la cartella locale di OCR prodotta con `scripts/prepara-trascrizione-statuto.py`. Non inserire testi, dati personali o evidenze private nel repository.
+2. Correggere `pagina-01.txt` fino a `pagina-15.txt` confrontandole con le corrispondenti scansioni, senza ipotizzare le parti illeggibili. Registrare i dubbi nel campo `incertezze`. I due revisori devono controllare indipendentemente i testi finali, compresi titoli, articoli, numerazione, firme e timbri pertinenti.
+3. Per ogni riga di `revisione.json`, compilare `revisore_1` e `revisore_2` con oggetti contenenti `id` (identificativo privato distinto), `data` (AAAA-MM-GG), `esito` (verificata), `sha256_testo` (impronta dei byte del testo finale). Solo dopo il confronto effettivo e la risoluzione di tutti i dubbi impostare `approvata` a true e `incertezze` a lista vuota; aggiornare l'impronta e ripetere entrambe le revisioni dopo qualsiasi modifica.
+4. Registrare l'effettiva deliberazione associativa in `approvazione_associativa` con `esito: approvata`, `riferimento`, `data` e `sha256_manifest_testi`. Il manifest si calcola concatenando, in ordine crescente, le righe `n:sha256(testobytes)\n` (n da 1 a 15 senza zeri iniziali) e applicando SHA256 al risultato UTF-8. Non compilare campi fittizi.
+5. Eseguire `python scripts/verifica-revisione-statuto.py /percorso/privato/trascrizione`. Codice 1: non procedere. Codice 0: sola completezza del registro, non autorizzazione di rilascio. Rigenerare e revisionare l'HTML semantico dai testi approvati, verificarne la fedeltà e accessibilità e controllare i dati personali prima di un eventuale collegamento.
+
+### Matrice evidenze manuali (da compilare, nessun esito presunto)
+| ID | Prova | Evidenza minima | Stato |
+| --- | --- | --- | --- |
+| M01 | Navigazione tastiera a 320/1440 CSS px, Tab/Shift+Tab, Escape, menu e skip link | Controllo, pagina, ordine, focus visibile e non oscurato | Aperto |
+| M02 | Zoom nativo 200% e 400% e spaziatura del testo | Browser/versione, viewport iniziale, zoom, contenuto accessibile, screenshot | Aperto |
+| M03 | Contrasto testuale, componenti interattivi e indicatori di focus | Colori misurati, rapporto, criterio applicabile, stato | Aperto |
+| M04 | Windows High Contrast reale | Sistema/versione, schema colori, controlli raggiungibili e focus | Aperto |
+| M05 | NVDA e VoiceOver reali | Versioni, pagine, percorso, titoli/landmark e annunci dinamici osservati | Aperto |
+| M06 | Statuto: 15 pagine confrontate e approvazione associativa | Registro privato completo, risultato gate e approvazione effettiva | Aperto |
+| M07 | HTML statutario dopo approvazione | Confronto finale con testo, semantica, tastiera, contrasto e screen reader | Aperto |
+
+Prove locali del nuovo gate: 9/9 test sintetici riusciti, sintassi Python verificata. Copertura: registro completo sintetico, revisore duplicato, testo modificato, pagina duplicata, incertezza aperta, approvazione mancante, originale alterato, testo assente e bozza non approvata. Aggiunto il test sintetico alla suite Qualità sito; nessun dato OCR nella CI. Nessun cambiamento alle pagine, al PDF o ai criteri automatici esistenti. Collaudo 97 da eseguire sul nuovo commit del ramo Excellence; verificare i quattro job e artefatti. Restano necessari i controlli manuali, non è consentita alcuna pubblicazione o merge.
