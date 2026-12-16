@@ -63,7 +63,7 @@ def main():
                 raise ValueError("Telefono non valido")
             contact += f'<p><a href="tel:{e(x["telefono"])}">{e(x["telefono"])}</a></p>'
         cards.append(
-            f'<article class="card" id="sede-{e(x["id"])}"><p class="eyebrow">{e(x["paese"])}</p><h3>{e(x["citta"])}</h3><p><strong>{e(x["tipo"])}</strong><br>{e(x["indirizzo"])}</p>{contact}<p>{e(x.get("nota",""))}</p><a class="btn secondary" href="https://www.google.com/maps/search/?api=1&amp;query={quote(x["indirizzo"]+" "+x["paese"],safe="")}">Apri mappa esterna</a></article>'
+            f'<article class="card" id="sede-{e(x["id"])}"><p class="eyebrow">{e(x["paese"])}</p><h3>{e(x["citta"])}</h3><p><strong>{e(x["tipo"])}</strong><br>{e(x["indirizzo"])}</p>{contact}<p>{e(x.get("nota",""))}</p><a class="btn secondary" href="https://www.google.com/maps/search/?api=1&amp;query={quote(x["indirizzo"]+" "+x["paese"],safe="")}">Apri mappa esterna: {e(x["citta"])} — {e(x["paese"])}</a></article>'
         )
     render(
         "sedi.html",
@@ -77,7 +77,7 @@ def main():
         + '</div><p class="buttons"><a class="btn" href="scrivici.html">Proponi una collaborazione territoriale</a></p></div></section>',
     )
     portals = "".join(
-        f'<article class="card"><p class="eyebrow">Fonte istituzionale</p><h3>{e(x["name"])}</h3><p>{e(x["note"])}</p><a class="btn secondary" href="{official(x["portal"],x["hosts"]+["bandiavvisi.regione.lazio.it"])}">Consulta il portale</a></article>'
+        f'<article class="card"><p class="eyebrow">Fonte istituzionale</p><h3>{e(x["name"])}</h3><p>{e(x["note"])}</p><a class="btn secondary" href="{official(x["portal"],x["hosts"]+["bandiavvisi.regione.lazio.it"])}">Consulta il portale — {e(x["name"])}</a></article>'
         for x in sources.values()
     )
     entries = []
@@ -90,7 +90,7 @@ def main():
         seen.add(x["url"])
         src = sources[x["fonte"]]
         entries.append(
-            f'<article class="card"><p class="eyebrow">{e(src["name"])}{(" · segnalazione redazionale" if x in manual else "")}</p><h3>{e(x["titolo"])}</h3><p class="tag">Da verificare · scadenza non confermata</p><p>Verificare destinatari, termini, RUNTS, territorio e requisiti sul documento ufficiale.</p><a class="btn secondary" href="{official(x["url"],src["hosts"])}">Leggi l’avviso ufficiale</a></article>'
+            f'<article class="card"><p class="eyebrow">{e(src["name"])}{(" · segnalazione redazionale" if x in manual else "")}</p><h3>{e(x["titolo"])}</h3><p class="tag">Da verificare · scadenza non confermata</p><p>Verificare destinatari, termini, RUNTS, territorio e requisiti sul documento ufficiale.</p><a class="btn secondary" href="{official(x["url"],src["hosts"])}" aria-label="Leggi l’avviso ufficiale: {e(x["titolo"])}">Leggi l’avviso ufficiale</a></article>'
         )
     archive = "".join(
         f'<li><a href="{official(x["url"],sources[x["fonte"]]["hosts"])}">{e(x["titolo"])}</a> — {e(x["stato"])} ({e(x["scadenza"])}) · {e(x["nota"])}</li>'
@@ -126,3 +126,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

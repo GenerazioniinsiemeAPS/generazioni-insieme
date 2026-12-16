@@ -23,6 +23,7 @@ origin = f"http://127.0.0.1:{server.server_port}"
 errors = []
 count = 0
 placeholder_count = 0
+link_name_count = 0
 try:
     with sync_playwright() as pw:
         options = (
@@ -59,6 +60,19 @@ try:
             for p in sorted(ROOT.glob("*.html")):
                 page.goto(origin + "/" + p.name, wait_until="load")
                 count += 1
+                # R93.4.6: nomi dei link espliciti anche fuori dal contesto visivo.
+                specific_links = {
+                    "bandi.html": ["Consulta il portale — Regione Lazio", "Consulta il portale — Roma Capitale",
+                                   "Consulta il portale — Comune di Aprilia"],
+                    "link-utili.html": ["Sito del Ministero del Lavoro", "Sito della Regione Lazio",
+                                        "Sito di Roma Capitale", "Sito del Comune di Aprilia", "Sito dell’Unione europea",
+                                        "Portale Erasmus+", "Portale Funding & Tenders", "Sito del Garante privacy"],
+                    "sala-stampa.html": ["Consulta la presentazione istituzionale", "Contatta l’associazione per la stampa"],
+                    "sedi.html": ["Apri mappa esterna: Roma — Italia"],
+                }
+                for name in specific_links.get(p.name, []):
+                    expect(page.get_by_role("link", name=name, exact=True)).to_be_visible()
+                    link_name_count += 1
                 # R93.4.2: inspect computed placeholder style in both readability modes.
                 placeholder_checks = page.evaluate("""() => {
   const fields = [...document.querySelectorAll('main .field input[placeholder], main .field textarea[placeholder]')];
@@ -300,6 +314,10 @@ try:
                 '#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]'
             )
         ).to_be_visible(timeout=15000)
+        expect(page.locator('#ricerca-risultati a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_have_accessible_name(
+            "Consulta: Statuto Generazioni Insieme APS 2025 (PDF)"
+        )
+        link_name_count += 1
         page.locator("#ricerca").fill("patrocinio")
         page.locator("#ricerca-avvia").click()
         expect(page.locator("#ricerca-stato")).not_to_have_text("Ricerca in corso…")
@@ -407,6 +425,10 @@ try:
                 '[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]'
             )
         ).to_be_visible()
+        expect(page.locator('[data-catalogo="documenti"] a[href="documenti/statuto-generazioni-insieme-aps-2025.pdf"]')).to_have_accessible_name(
+            "Consulta: Statuto Generazioni Insieme APS 2025 (PDF)"
+        )
+        link_name_count += 1
         page.locator("#catalogo-cerca").fill("inesistente-zz")
         expect(page.locator("#catalogo-stato")).to_have_text("0 contenuti")
         expect(page.locator('[data-catalogo="foto"] .catalog-empty')).to_be_visible()
@@ -432,6 +454,8 @@ try:
         expect(page.locator('[data-catalogo="foto"] img')).to_have_attribute(
             "alt", "Immagine di test"
         )
+        expect(page.locator('[data-catalogo="foto"] a[href="assets/logo-web.webp"]')).to_have_accessible_name("Consulta: Album prova")
+        link_name_count += 1
         page.unroute("**/dati/catalogo-pubblico.json")
         page.goto(origin + "/sala-stampa.html")
         # La bozza intervista non deve essere distribuita nel candidato pubblico.
@@ -496,6 +520,11 @@ try:
         expect(
             page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')
         ).to_be_visible()
+        expect(page.locator('#mappa-sedi a[href="sedi.html"]')).to_have_accessible_name("Consulta: Roma — Italia")
+        expect(page.locator('#mappa-sedi a[href^="https://www.openstreetmap.org/search?query="]')).to_have_accessible_name(
+            "Apri mappa della sede: Roma — Italia"
+        )
+        link_name_count += 2
         marker = page.get_by_role(
             "button", name="Vai alla scheda di Roma (posizione indicativa) — da validare"
         )
@@ -603,6 +632,8 @@ try:
         expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible()
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         nojs.close()
+        assert link_name_count >= 61, f"Copertura nomi link insufficiente: {link_name_count}"
+        print(f"Nomi accessibili collegamenti: {link_name_count} verifiche")
         assert placeholder_count >= 40, f"Copertura segnaposto insufficiente: {placeholder_count}"
         print(f"Contrasto segnaposto: {placeholder_count} verifiche (normale >=6:1, alto contrasto >=10:1)")
         browser.close()
@@ -614,3 +645,4 @@ finally:
 print(f"Browser: {ENGINE}; layout: {count}; errori: {len(errors)}")
 print("\n".join(errors))
 sys.exit(bool(errors))
+

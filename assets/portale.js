@@ -50,6 +50,7 @@
     if (localPath(row.percorso)) {
       const l = element("a", "Consulta");
       l.href = row.percorso;
+      l.setAttribute("aria-label", "Consulta: " + row.titolo + (/\.pdf$/i.test(row.percorso) ? " (PDF)" : ""));
       l.className = "btn secondary";
       a.append(l);
     }
@@ -118,6 +119,7 @@
               status.className = "world-seat-status";
               a.append(status);
               const l = element("a", "Apri mappa della sede");
+              l.setAttribute("aria-label", "Apri mappa della sede: " + x.citta + " — " + x.paese);
               l.href =
                 "https://www.openstreetmap.org/search?query=" +
                 encodeURIComponent(x.indirizzo + " " + x.paese);
