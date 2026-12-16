@@ -21,6 +21,8 @@ jobs:
         run: python scripts/test-indice-ricerca.py
       - name: Misura indice ricerca (senza scrittura)
         run: python scripts/genera-indice-ricerca.py --misura
+      - name: Test sintetici gate revisione statuto (nessun dato privato)
+        run: python scripts/test-revisione-statuto.py
       - name: Verifica serializzatore HTML condiviso
         run: python scripts/test-formato-html.py
       - name: Simulazione migrazione HTML (sola lettura)
