@@ -107,6 +107,9 @@ jobs:
       - name: Audit pagine, stati interattivi e peso risorse
         if: success() || failure()
         run: python scripts/audit-qualita.py "$RUNNER_TEMP/gi-audit/node_modules/axe-core/axe.min.js"
+      - name: Colori forzati Chromium — focus skip link e reflow
+        if: success() || failure()
+        run: python scripts/verifica-colori-forzati.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
@@ -114,6 +117,7 @@ jobs:
           path: |
             .audit/rapporto.json
             .audit/statuto-pdf.json
+            .audit/colori-forzati.json
           include-hidden-files: true
           retention-days: 7
   compatibilita:
