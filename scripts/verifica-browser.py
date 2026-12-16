@@ -22,6 +22,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 origin = f"http://127.0.0.1:{server.server_port}"
 errors = []
 count = 0
+placeholder_count = 0
 try:
     with sync_playwright() as pw:
         options = (
@@ -58,6 +59,44 @@ try:
             for p in sorted(ROOT.glob("*.html")):
                 page.goto(origin + "/" + p.name, wait_until="load")
                 count += 1
+                # R93.4.2: inspect computed placeholder style in both readability modes.
+                placeholder_checks = page.evaluate("""() => {
+  const fields = [...document.querySelectorAll('main .field input[placeholder], main .field textarea[placeholder]')];
+  const body = document.body;
+  const wasHigh = body.classList.contains('high-contrast');
+  const linear = n => {
+    const s = n / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = color => {
+    const values = color.match(/[0-9.]+/g)?.map(Number);
+    if (!values || values.length !== 3 || !color.startsWith('rgb('))
+      throw Error('Colore RGB opaco atteso: ' + color);
+    return values.map(linear).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  };
+  const checks = [];
+  try {
+    for (const high of [false, true]) {
+      body.classList.toggle('high-contrast', high);
+      for (const el of fields) {
+        const placeholder = getComputedStyle(el, '::placeholder');
+        const foreground = placeholder.color;
+        const background = getComputedStyle(el).backgroundColor;
+        const a = luminance(foreground), b = luminance(background);
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        checks.push({ id: el.id, high, foreground, background, opacity: placeholder.opacity,
+          ratio, valid: placeholder.opacity === '1' && ratio >= (high ? 10 : 6) });
+      }
+    }
+  } finally {
+    body.classList.toggle('high-contrast', wasHigh);
+  }
+  return checks;
+}""")
+                placeholder_count += len(placeholder_checks)
+                for check in placeholder_checks:
+                    if not check["valid"]:
+                        errors.append(f"{p.name} {w}px: contrasto segnaposto {check}")
                 # Exercise real lazy loading before capturing a full-page image.
                 # Scroll each visible content image into view, then wait for decode.
                 # Do not replace lazy loading in production markup.
@@ -564,6 +603,8 @@ try:
         expect(p.locator('.navlinks a[href="bandi.html"]')).to_be_visible()
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         nojs.close()
+        assert placeholder_count >= 40, f"Copertura segnaposto insufficiente: {placeholder_count}"
+        print(f"Contrasto segnaposto: {placeholder_count} verifiche (normale >=6:1, alto contrasto >=10:1)")
         browser.close()
 except Exception as e:
     errors.append(str(e))

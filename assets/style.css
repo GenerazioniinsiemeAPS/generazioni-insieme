@@ -2558,3 +2558,17 @@ body.high-contrast main .form-shell {
   .menu { flex: 0 0 auto; max-width: 100%; }
   .accessibility-controls > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 }
+
+/* R93.4.2 — Segnaposto leggibili e coerenti tra browser.
+   Non sostituiscono le etichette; in colori forzati rispettare la palette di sistema. */
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: FieldText;
+  }
+}

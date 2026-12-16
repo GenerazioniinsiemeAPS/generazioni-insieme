@@ -201,3 +201,35 @@ Statuto PDF originale effettivamente estratto: 8.188.725 byte, SHA256 `772703272
 Limite della sessione: l'archivio scaricato nell'ambiente browser non è accessibile all'ambiente di esecuzione Python; non è stato possibile avviare il server reale del candidato né eseguire le prove manuali su di esso. Il controllo indipendente delle 54 impronte non sostituisce il comando `--verifica` e la prova interattiva locale. M01–M05 restano aperti; M06–M07 restano aperti in attesa di doppio confronto umano, approvazione associativa e verifica semantica del candidato HTML privato.
 
 Anteprima verificata: [ZIP del commit 3f7bd18](https://github.com/GenerazioniinsiemeAPS/generazioni-insieme/archive/3f7bd189224ca1a3ddd106007b053c12708d1731.zip). Il codice e l'archivio del portale non sono stati modificati da questa annotazione. Non richiedere un nuovo run per il solo aggiornamento documentale. Collaudo 99 subordinato a interventi sostanziali o a nuove evidenze da integrare nelle prove. Nessun merge, deployment, modifica al ramo main o pubblicazione.
+
+
+## R93.4.2 — Contrasto mirato e rinforzo dei segnaposto (16 dicembre 2026)
+
+Campionamento indipendente delle anteprime PNG originali del collaudo 98 a 390 px: Home, Cerca, Privacy, Trasparenza, Scrivici, Progettazione europea, Interviste e contributi. Per le regioni a sfondo uniforme sono state identificate coppie RGB di primo piano/sfondo non antialias, comparate anche con il CSS; rapporti calcolati dalla luminanza relativa sRGB. Riferimento: [WCAG 2.2, 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) e [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Non è un audit completo di M03: non si deducono misure su gradienti, stati dinamici o altre pagine dal campione.
+
+| Campione (run 98) | Primo piano / sfondo | Rapporto |
+| --- | --- | --- |
+| Home, occhiello hero | #f9d6a5 / #203d2d | 8,60:1 |
+| Home, titolo hero | #ffffff / #203d2d | 11,89:1 |
+| Home, testo hero | #f6eadb / #203d2d | 10,02:1 |
+| Home e Cerca, CTA | #ffffff / #a94510 | 5,92:1 |
+| Cerca e Scrivici, segnaposto browser | #757575 / #ffffff | 4,61:1 |
+| Cerca e Scrivici, bordo campi su bianco | #748579 / #ffffff | 3,91:1 |
+| Cerca, bordo su crema | #748579 / #fcf7ed | 3,66:1 |
+| Cerca, etichetta su crema | #263d31 / #fcf7ed | 10,96:1 |
+| Cerca, nota | #52645a / #fcf7ed | 5,91:1 |
+| Privacy, testo evidenziato nell'avviso | #a94d1a / #fff4e7 | 5,14:1 |
+| Privacy, testo evidenziato su crema | #a94d1a / #fcf7ed | 5,23:1 |
+| Privacy e Interviste, lead | #52645a / #e5ede3 | 5,27:1 |
+| Trasparenza e Progettazione europea, lead | #52645a / #ffffff | 6,31:1 |
+| Trasparenza, dati RUNTS e avviso progetto | #263d31 / #e5ede3 | 9,78:1 |
+| Scrivici, etichetta | #263d31 / #ffffff | 11,70:1 |
+| Progettazione europea, avviso bozza | #75420e / #f9e5c8 | 6,72:1 |
+| Interviste, occhiello | #a94510 / #e5ede3 | 4,95:1 |
+| Interviste, footer | #ffffff / #233c2e | 11,95:1 |
+
+Segnaposto: sul campione Chromium 98 il testo risulta sopra la soglia 4,5:1 ma con margine ridotto, e il colore predefinito può variare con il motore. Introdotto colore esplicito `var(--muted)` e opacità 1 per input e textarea con segnaposto, senza modificare etichette, contenuti, dati o comportamento dei moduli. Su sfondo bianco contrasto atteso 6,31:1 in modalità normale (#52645a) e 11,89:1 in modalità alto contrasto (#203d2d); in colori forzati usato `FieldText` della palette di sistema, senza disattivare la gestione nativa.
+
+Aggiunto a `scripts/verifica-browser.py` controllo dei colori effettivamente calcolati, del rapporto e dell'opacità del segnaposto ai quattro viewport già previsti, modalità normale e alto contrasto, ripristinando lo stato iniziale. Copertura attesa: 5 campi (Archivio, Cerca, Nel mondo, Sala stampa, Scrivici) × 4 viewport × 2 modalità = 40 verifiche per motore, 120 complessive in Chromium/Firefox/WebKit. Soglie interne più severe: 6:1 e 10:1; fallimento esplicito per copertura insufficiente. Preservate le verifiche preesistenti. Sintassi Python/JS e cinque verifiche sintetiche della funzione di contrasto (casi positivi, colore marginale, opacità, ripristino e alpha) riuscite localmente; confermata copertura dei cinque controlli nel DOM statico. Browser reali non disponibili nell'esecutore locale: esiti nuovi da confermare nel collaudo 99. Le misure della tabella sono precedenti alla correzione, non nuove schermate del candidato.
+
+Richiedere **collaudo 99** con Qualità sito sul ramo Excellence, senza pubblicazione. Dopo il risultato verificare job, artefatti, log con 40 controlli per motore, anteprime e colori forzati; ripuntare il manifest del server locale solo al candidato collaudato. M01–M05 restano aperti; M06–M07 attendono revisione e approvazione umana dello statuto, che non è stato modificato. La pagina neutra Interviste resta in vigore. Nessun merge, deployment, modifica al ramo main o pubblicazione.
